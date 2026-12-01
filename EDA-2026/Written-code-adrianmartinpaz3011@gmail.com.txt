@@ -12,28 +12,88 @@ BinaryTreeDictionary.cs (58) : Tree.Remove(key);
 BinaryTreeDictionary.cs (65) : return Tree.Keys();
 BinaryTreeDictionary.cs (73) : return Tree.Values();
 HashTableDictionary.cs (3) : using System.ComponentModel.DataAnnotations;
-HashTableDictionary.cs (12) : List<HashTableDictionaryItem<TKey,TValue>>[] Entries;
-HashTableDictionary.cs (18) : Entries = new List<HashTableDictionaryItem<TKey,TValue>>[DefaultNumEntries];
-HashTableDictionary.cs (19) : for (int i = 0; i <Entries.Length; i++)
-HashTableDictionary.cs (20) : {
-HashTableDictionary.cs (21) : Entries[i] = new List<HashTableDictionaryItem<TKey, TValue>>();
-HashTableDictionary.cs (22) : }
-HashTableDictionary.cs (28) : Entries = new List<HashTableDictionaryItem<TKey,TValue>>[numEntries];
-HashTableDictionary.cs (29) : for (int i = 0; i <Entries.Length; i++)
-HashTableDictionary.cs (30) : {
-HashTableDictionary.cs (31) : Entries[i] = new List<HashTableDictionaryItem<TKey, TValue>>();
-HashTableDictionary.cs (32) : }
-HashTableDictionary.cs (41) : for (int i = 0; i < Entries.Length; i++)
-HashTableDictionary.cs (42) : {
-HashTableDictionary.cs (43) : if (Entries[i] != null)
-HashTableDictionary.cs (44) : {
-HashTableDictionary.cs (45) : for (int j = 0; j < Entries[i].Count(); j++)
-HashTableDictionary.cs (46) : {
-HashTableDictionary.cs (47) : HashTableDictionaryItem<TKey, TValue> entry = Entries[i].Get(j);
-HashTableDictionary.cs (48) : output += entry.ToString();
-HashTableDictionary.cs (49) : }
+HashTableDictionary.cs (4) : using System.Linq;
+HashTableDictionary.cs (13) : List<HashTableDictionaryItem<TKey,TValue>>[] Entries;
+HashTableDictionary.cs (19) : Entries = new List<HashTableDictionaryItem<TKey,TValue>>[DefaultNumEntries];
+HashTableDictionary.cs (20) : for (int i = 0; i <Entries.Length; i++)
+HashTableDictionary.cs (21) : {
+HashTableDictionary.cs (22) : Entries[i] = new List<HashTableDictionaryItem<TKey, TValue>>();
+HashTableDictionary.cs (23) : }
+HashTableDictionary.cs (29) : Entries = new List<HashTableDictionaryItem<TKey,TValue>>[numEntries];
+HashTableDictionary.cs (30) : for (int i = 0; i <Entries.Length; i++)
+HashTableDictionary.cs (31) : {
+HashTableDictionary.cs (32) : Entries[i] = new List<HashTableDictionaryItem<TKey, TValue>>();
+HashTableDictionary.cs (33) : }
+HashTableDictionary.cs (42) : for (int i = 0; i < Entries.Length; i++)
+HashTableDictionary.cs (43) : {
+HashTableDictionary.cs (44) : if (Entries[i] != null)
+HashTableDictionary.cs (45) : {
+HashTableDictionary.cs (46) : for (int j = 0; j < Entries[i].Count(); j++)
+HashTableDictionary.cs (47) : {
+HashTableDictionary.cs (48) : HashTableDictionaryItem<TKey, TValue> entry = Entries[i].Get(j);
+HashTableDictionary.cs (49) : output += entry.ToString();
 HashTableDictionary.cs (50) : }
 HashTableDictionary.cs (51) : }
+HashTableDictionary.cs (52) : }
+HashTableDictionary.cs (60) : return Entries.Count();
+HashTableDictionary.cs (68) : int hash =  key.GetHashCode();
+HashTableDictionary.cs (69) : return (hash % Entries.Length + Entries.Length) % Entries.Length;
+HashTableDictionary.cs (79) : int position = PositionOf(key);
+HashTableDictionary.cs (80) : for ( int i = 0; i< Entries[position].Count(); i++)
+HashTableDictionary.cs (81) : {
+HashTableDictionary.cs (82) : HashTableDictionaryItem<TKey, TValue> item = Entries[position].Get(i);
+HashTableDictionary.cs (83) : if(item.Key.Equals(key))
+HashTableDictionary.cs (84) : {
+HashTableDictionary.cs (85) : return item.Value;
+HashTableDictionary.cs (86) : }
+HashTableDictionary.cs (88) : }
+HashTableDictionary.cs (89) : return default;
+HashTableDictionary.cs (100) : int positionAdd = PositionOf(key);
+HashTableDictionary.cs (101) : for( int i = 0 ;i < Entries[positionAdd].Count(); i++)
+HashTableDictionary.cs (102) : {
+HashTableDictionary.cs (103) : HashTableDictionaryItem<TKey, TValue> item = Entries[positionAdd].Get(i);
+HashTableDictionary.cs (104) : if ( item.Key.Equals(key))
+HashTableDictionary.cs (105) : {
+HashTableDictionary.cs (107) : item.Value = value ;
+HashTableDictionary.cs (108) : }
+HashTableDictionary.cs (109) : }
+HashTableDictionary.cs (111) : HashTableDictionaryItem<TKey, TValue> newItem = new HashTableDictionaryItem<TKey, TValue>(key, value);
+HashTableDictionary.cs (112) : Entries[positionAdd].Add(newItem);
+HashTableDictionary.cs (113) : NumElements++;
+HashTableDictionary.cs (121) : int positionRemove = PositionOf(key);
+HashTableDictionary.cs (122) : for( int i = 0 ;i < Entries[positionRemove].Count(); i++)
+HashTableDictionary.cs (123) : {
+HashTableDictionary.cs (124) : HashTableDictionaryItem<TKey, TValue> item = Entries[positionRemove].Get(i);
+HashTableDictionary.cs (125) : if ( item.Key.Equals(key))
+HashTableDictionary.cs (126) : {
+HashTableDictionary.cs (127) : Entries[positionRemove].Remove(i);
+HashTableDictionary.cs (128) : NumElements--;
+HashTableDictionary.cs (130) : }
+HashTableDictionary.cs (131) : }
+HashTableDictionary.cs (139) : TKey[] keys = new TKey[NumElements];
+HashTableDictionary.cs (140) : int count = 0;
+HashTableDictionary.cs (141) : for ( int i = 0 ; i < Entries.Length - 1 ; i++)
+HashTableDictionary.cs (142) : {
+HashTableDictionary.cs (143) : for( int j = 0 ; j < Entries[i].Count(); j++)
+HashTableDictionary.cs (144) : {
+HashTableDictionary.cs (145) : HashTableDictionaryItem<TKey, TValue> item = Entries[i].Get(j);
+HashTableDictionary.cs (146) : keys[count] = item.Key;
+HashTableDictionary.cs (147) : count++;
+HashTableDictionary.cs (148) : }
+HashTableDictionary.cs (149) : }
+HashTableDictionary.cs (150) : return keys;
+HashTableDictionary.cs (158) : TValue[] values = new TValue[NumElements];
+HashTableDictionary.cs (159) : int count = 0;
+HashTableDictionary.cs (160) : for ( int i = 0 ; i < Entries.Length - 1 ; i++)
+HashTableDictionary.cs (161) : {
+HashTableDictionary.cs (162) : for( int j = 0 ; j < Entries[i].Count(); j++)
+HashTableDictionary.cs (163) : {
+HashTableDictionary.cs (164) : HashTableDictionaryItem<TKey, TValue> item = Entries[i].Get(j);
+HashTableDictionary.cs (165) : values[count] = item.Value;
+HashTableDictionary.cs (166) : count++;
+HashTableDictionary.cs (167) : }
+HashTableDictionary.cs (168) : }
+HashTableDictionary.cs (169) : return values;
 ArrayList.cs (32) : return NumElements;
 ArrayList.cs (40) : if (index < 0 || index >= NumElements ){
 ArrayList.cs (42) : }
@@ -256,16 +316,17 @@ QuickSort.cs (37) : Sort(A,firstIndex, j - 1);
 QuickSort.cs (38) : Sort(A,j + 1,lastIndex);
 QuickSort.cs (39) : }
 SelectionSort.cs (12) : int j = 0;
-SelectionSort.cs (13) : for ( int i = 0 ;i <A.Length;i++){
-SelectionSort.cs (14) : for(j=i+1;j<A.Length;j++){
-SelectionSort.cs (16) : if(A[i]>A[j])
-SelectionSort.cs (17) : {
-SelectionSort.cs (18) : int pivot = A[i];
-SelectionSort.cs (19) : A[i] = A[j];
-SelectionSort.cs (20) : A[j] = pivot;
-SelectionSort.cs (21) : }
+SelectionSort.cs (13) : for ( int i = 0 ;i <A.Length;i++)
+SelectionSort.cs (14) : {
+SelectionSort.cs (15) : for(j=i+1;j<A.Length;j++){
+SelectionSort.cs (17) : if(A[i]>A[j])
+SelectionSort.cs (18) : {
+SelectionSort.cs (19) : int pivot = A[i];
+SelectionSort.cs (20) : A[i] = A[j];
+SelectionSort.cs (21) : A[j] = pivot;
 SelectionSort.cs (22) : }
 SelectionSort.cs (23) : }
+SelectionSort.cs (24) : }
 Queue.cs (1) : using System.Runtime.ExceptionServices;
 Queue.cs (2) : using System.Xml;
 Queue.cs (9) : private List<T> list;
