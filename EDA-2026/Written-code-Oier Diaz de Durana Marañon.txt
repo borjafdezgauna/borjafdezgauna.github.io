@@ -107,6 +107,37 @@ HashTableDictionary.cs (166) : }
 HashTableDictionary.cs (167) : }
 HashTableDictionary.cs (169) : }
 HashTableDictionary.cs (170) : return values;
+BinaryGraphReaderWriter.cs (27) : // Write(byte[])
+BinaryGraphReaderWriter.cs (28) : // byte[] BitConverter.GetBytes(int) para int
+BinaryGraphReaderWriter.cs (29) : // byte[] UTF8Encoding.UTF8.GetBytes(string) para string
+BinaryGraphReaderWriter.cs (30) : // byte[] BitConverter.getBytes(double) para double
+BinaryGraphReaderWriter.cs (31) : // int BitConverter.ToInt32(byte[])
+BinaryGraphReaderWriter.cs (32) : // int BitConverter.ToDouble(byte[])
+BinaryGraphReaderWriter.cs (33) : // string UTF8Encoding.UTF8.GetString(byte[])
+BinaryGraphReaderWriter.cs (34) : // byte[] ReadBytes(int)
+BinaryGraphReaderWriter.cs (35) : // sizeof(int)
+BinaryGraphReaderWriter.cs (36) : // sizeof(double)
+DirectedGraph.cs (9) : Vertices.Get(sourceKey).AddEdge(destinationKey, weight);
+DirectedGraph.cs (16) : TElement[] verticesConectados;
+DirectedGraph.cs (17) : Vertex<TElement, TWeight>[] vertices = Vertices.Values();
+DirectedGraph.cs (18) : if (GetVertex(element) != null)
+DirectedGraph.cs (19) : {
+DirectedGraph.cs (20) : foreach(Vertex<TElement, TWeight> v in vertices)
+DirectedGraph.cs (21) : {
+DirectedGraph.cs (22) : v.RemoveEdge(element);
+DirectedGraph.cs (23) : }
+DirectedGraph.cs (24) : verticesConectados = Vertices.Get(element).ConnectedElements();
+DirectedGraph.cs (25) : int numVertices = GetVertex(element).EdgeCount();
+DirectedGraph.cs (26) : for (int i = 0; i < numVertices; i++)
+DirectedGraph.cs (27) : {
+DirectedGraph.cs (28) : GetVertex(element).RemoveEdge(verticesConectados[i]);
+DirectedGraph.cs (29) : }
+DirectedGraph.cs (30) : Vertices.Remove(element);
+DirectedGraph.cs (31) : }
+DirectedGraph.cs (37) : if(Vertices.Get(sourceKey).GetEdgeWeight(destKey) != null)
+DirectedGraph.cs (38) : {
+DirectedGraph.cs (39) : Vertices.Get(sourceKey).RemoveEdge(destKey);
+DirectedGraph.cs (40) : }
 UnDirectedGraph.cs (11) : protected HashTableDictionary<TElement, Vertex<TElement, TWeight>> Vertices = new HashTableDictionary<TElement, Vertex<TElement, TWeight>>();
 UnDirectedGraph.cs (18) : for (int i = 0; i < VertexCount(); i++)
 UnDirectedGraph.cs (19) : output += Vertices.Values()[i].ToString()+"\n";
@@ -129,37 +160,29 @@ UnDirectedGraph.cs (75) : {
 UnDirectedGraph.cs (76) : Vertices.Get(source).RemoveEdge(destination);
 UnDirectedGraph.cs (77) : Vertices.Get(destination).RemoveEdge(source);
 UnDirectedGraph.cs (78) : }
-UnDirectedGraph.cs (84) : for(int i = 0;i<Vertices.Get(element).EdgeCount();i++)
-UnDirectedGraph.cs (85) : {
-UnDirectedGraph.cs (86) : Vertices.Get(Vertices.Get(element).ConnectedElements()[i]).RemoveEdge(element);
-UnDirectedGraph.cs (87) : Vertices.Get(element).RemoveEdge(Vertices.Get(element).ConnectedElements()[i]);
-UnDirectedGraph.cs (88) : }
-UnDirectedGraph.cs (89) : Vertices.Remove(element);
-UnDirectedGraph.cs (95) : return Vertices.Get(element);
+UnDirectedGraph.cs (84) : TElement[] verticesConectados = Vertices.Get(element).ConnectedElements();
+UnDirectedGraph.cs (85) : if (GetVertex(element) != null && verticesConectados != null)
+UnDirectedGraph.cs (86) : {
+UnDirectedGraph.cs (87) : int a = Vertices.Get(element).EdgeCount();
+UnDirectedGraph.cs (88) : for (int i = 0; i < a; i++)
+UnDirectedGraph.cs (89) : {
+UnDirectedGraph.cs (90) : GetVertex(verticesConectados[i]).RemoveEdge(element);
+UnDirectedGraph.cs (91) : GetVertex(element).RemoveEdge(verticesConectados[i]);
+UnDirectedGraph.cs (92) : }
+UnDirectedGraph.cs (93) : Vertices.Remove(element);
+UnDirectedGraph.cs (95) : }
+UnDirectedGraph.cs (100) : return Vertices.Get(element);
 Vertex.cs (7) : HashTableDictionary<TElement, TWeight> tabla;
 Vertex.cs (12) : Element = element;
 Vertex.cs (13) : tabla = new HashTableDictionary<TElement, TWeight>();
 Vertex.cs (19) : return tabla.Keys();
 Vertex.cs (26) : tabla.Add(targetElement, weight);
 Vertex.cs (32) : return tabla.Count();
-Vertex.cs (39) : for (int i = 0; i < EdgeCount(); i++)
-Vertex.cs (40) : {
-Vertex.cs (41) : if (ConnectedElements()[i].Equals(targetElement))
-Vertex.cs (42) : {
-Vertex.cs (43) : tabla.Remove(tabla.Keys()[i]);
-Vertex.cs (44) : break;
-Vertex.cs (45) : }
-Vertex.cs (48) : }
-Vertex.cs (53) : for (int i = 0; i < EdgeCount(); i++)
-Vertex.cs (54) : {
-Vertex.cs (55) : if (ConnectedElements()[i].Equals(targetElement))
-Vertex.cs (56) : {
-Vertex.cs (57) : return tabla.Values()[i];
-Vertex.cs (58) : }
-Vertex.cs (59) : }
-Vertex.cs (60) : return default;
-Vertex.cs (73) : for (int i = 0; i < EdgeCount(); i++)
-Vertex.cs (74) : output += Element + "->" + tabla.Values()[i] + "->"+tabla.Keys()[i]+"\n";
+Vertex.cs (39) : tabla.Remove(targetElement);
+Vertex.cs (40) : }
+Vertex.cs (45) : return tabla.Get(targetElement);
+Vertex.cs (57) : for (int i = 0; i < EdgeCount(); i++)
+Vertex.cs (58) : output += Element + "->" + tabla.Values()[i] + "->"+tabla.Keys()[i]+"\n";
 ArrayList.cs (7) : int FirstIndex = 0;
 ArrayList.cs (34) : return NumElements - FirstIndex;
 ArrayList.cs (41) : if(index >=0 && index < NumElements)
