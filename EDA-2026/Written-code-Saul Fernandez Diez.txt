@@ -143,12 +143,49 @@ HashTableDictionary.cs (191) : }
 HashTableDictionary.cs (192) : }
 HashTableDictionary.cs (193) : }
 HashTableDictionary.cs (194) : return dev;
+UnDirectedGraph.cs (10) : protected HashTableDictionary<TElement, Vertex<TElement,TWeight>> Vertices =  new HashTableDictionary<TElement, Vertex<TElement,TWeight>>();
+UnDirectedGraph.cs (16) : TElement[] vElements = Vertices.Keys();
+UnDirectedGraph.cs (17) : for(int i = 0; i < vElements.Length; i++)
+UnDirectedGraph.cs (18) : {
+UnDirectedGraph.cs (19) : output = Vertices.Get(vElements[i]).ToString() + "\n";
+UnDirectedGraph.cs (20) : }
+UnDirectedGraph.cs (29) : return Vertices.Keys();
+UnDirectedGraph.cs (37) : Vertices.Add(element, new Vertex<TElement, TWeight>(element));
+UnDirectedGraph.cs (43) : Vertex<TElement,TWeight> v = Vertices.Get(source);
+UnDirectedGraph.cs (44) : v.AddEdge(destination, weight);
+UnDirectedGraph.cs (45) : Vertex<TElement,TWeight> v1 = Vertices.Get(destination);
+UnDirectedGraph.cs (46) : v1.AddEdge(source, weight);
+UnDirectedGraph.cs (54) : return Vertices.Count();
+UnDirectedGraph.cs (61) : int count = 0;
+UnDirectedGraph.cs (62) : TElement[] elements = Vertices.Keys();
+UnDirectedGraph.cs (63) : for(int i = 0; i < elements.Length; i++)
+UnDirectedGraph.cs (64) : {
+UnDirectedGraph.cs (65) : count += Vertices.Get(elements[i]).EdgeCount();
+UnDirectedGraph.cs (66) : }
+UnDirectedGraph.cs (67) : return count;
+UnDirectedGraph.cs (75) : return Vertices.Get(source).GetEdgeWeight(destination);
+UnDirectedGraph.cs (82) : Vertices.Get(source).RemoveEdge(destination);
+UnDirectedGraph.cs (83) : Vertices.Get(destination).RemoveEdge(source);
+UnDirectedGraph.cs (89) : Vertex<TElement, TWeight> v = Vertices.Get(element);
+UnDirectedGraph.cs (90) : TElement[] elements = v.ConnectedElements();
+UnDirectedGraph.cs (91) : for(int i = 0; i < elements.Length; i++)
+UnDirectedGraph.cs (92) : {
+UnDirectedGraph.cs (93) : RemoveEdge(element, elements[i]);
+UnDirectedGraph.cs (94) : }
+UnDirectedGraph.cs (95) : Vertices.Remove(element);
+UnDirectedGraph.cs (101) : return Vertices.Get(element);
 Vertex.cs (7) : HashTableDictionary<TElement, TWeight> Edges = new HashTableDictionary<TElement, TWeight>();
 Vertex.cs (12) : Element = element;
 Vertex.cs (18) : return Edges.Keys();
 Vertex.cs (25) : Edges.Add(targetElement, weight);
 Vertex.cs (31) : return Edges.Count();
 Vertex.cs (38) : Edges.Remove(targetElement);
+Vertex.cs (44) : return Edges.Get(targetElement);
+Vertex.cs (57) : TElement[] elements = ConnectedElements();
+Vertex.cs (58) : for(int i = 0; i < elements.Length; i++)
+Vertex.cs (59) : {
+Vertex.cs (60) : output += Element+ "->" + GetEdgeWeight(elements[i])+"->"+elements[i] + "\n";
+Vertex.cs (62) : }
 ArrayList.cs (7) : int FirstIndex = 0;
 ArrayList.cs (33) : return NumElements;
 ArrayList.cs (43) : return Values[index+FirstIndex];
@@ -321,7 +358,7 @@ List.cs (96) : }
 List.cs (97) : else
 List.cs (98) : {
 List.cs (99) : ListNode<T> node = First;
-List.cs (100) : T dev;
+List.cs (100) : T dev= default;
 List.cs (101) : if(m_numItems == 1)
 List.cs (102) : {
 List.cs (103) : dev = First.Value;
@@ -331,39 +368,42 @@ List.cs (106) : else
 List.cs (107) : {
 List.cs (108) : if(index == 0)
 List.cs (109) : {
-List.cs (110) : dev = First.Value;
-List.cs (111) : First = First.Next;
-List.cs (112) : First.Previous = null;
-List.cs (113) : }
-List.cs (114) : else if (index == m_numItems-1)
-List.cs (115) : {
-List.cs (116) : dev = Last.Value;
-List.cs (117) : Last = Last.Previous;
-List.cs (118) : Last.Next = null;
-List.cs (119) : }
-List.cs (120) : else
-List.cs (121) : {
-List.cs (122) : for(int i = 1; i < index; i++)
-List.cs (123) : {
-List.cs (124) : node = node.Next;
-List.cs (125) : }
-List.cs (126) : dev = node.Next.Value;
-List.cs (127) : node.Next = node.Next.Next;
-List.cs (128) : node.Next.Previous=node;
-List.cs (129) : }
-List.cs (130) : m_numItems--;
-List.cs (131) : }
-List.cs (132) : return dev;
+List.cs (110) : if(First != null)
+List.cs (111) : {
+List.cs (112) : dev = First.Value;
+List.cs (113) : First = First.Next;
+List.cs (114) : First.Previous = null;
+List.cs (115) : }
+List.cs (116) : }
+List.cs (117) : else if (index == m_numItems-1)
+List.cs (118) : {
+List.cs (119) : dev = Last.Value;
+List.cs (120) : Last = Last.Previous;
+List.cs (121) : Last.Next = null;
+List.cs (122) : }
+List.cs (123) : else
+List.cs (124) : {
+List.cs (125) : for(int i = 1; i < index; i++)
+List.cs (126) : {
+List.cs (127) : node = node.Next;
+List.cs (128) : }
+List.cs (129) : dev = node.Next.Value;
+List.cs (130) : node.Next = node.Next.Next;
+List.cs (131) : node.Next.Previous=node;
+List.cs (132) : }
+List.cs (133) : m_numItems--;
 List.cs (134) : }
-List.cs (141) : m_numItems = 0;
-List.cs (142) : First = null;
-List.cs (143) : Last = null;
-List.cs (149) : ListNode<T> node = First;
-List.cs (150) : while(node != null)
-List.cs (151) : {
-List.cs (152) : yield return node.Value;
-List.cs (153) : node = node.Next;
-List.cs (154) : }
+List.cs (135) : return dev;
+List.cs (137) : }
+List.cs (144) : m_numItems = 0;
+List.cs (145) : First = null;
+List.cs (146) : Last = null;
+List.cs (152) : ListNode<T> node = First;
+List.cs (153) : while(node != null)
+List.cs (154) : {
+List.cs (155) : yield return node.Value;
+List.cs (156) : node = node.Next;
+List.cs (157) : }
 MergeSort.cs (2) : using System.Security.AccessControl;
 MergeSort.cs (27) : int posA = 0;
 MergeSort.cs (30) : if(leftPartition[left] <= rightPartition[right])
