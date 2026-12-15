@@ -80,13 +80,42 @@ HashTableDictionary.cs (182) : }
 HashTableDictionary.cs (183) : }
 HashTableDictionary.cs (184) : }
 HashTableDictionary.cs (185) : return copyValue;
+BinaryGraphReaderWriter.cs (85) : int numVertices = BitConverter.ToInt32(reader.ReadBytes(sizeof(int)));
+BinaryGraphReaderWriter.cs (86) : for (int i=0; i< numVertices; i++)
+BinaryGraphReaderWriter.cs (87) : {
+BinaryGraphReaderWriter.cs (88) : int keyConvert = BitConverter.ToInt32(reader.ReadBytes(sizeof(int)));
+BinaryGraphReaderWriter.cs (89) : TKey key = keyFromByteArray(reader.ReadBytes(keyConvert));
+BinaryGraphReaderWriter.cs (90) : graph.AddVertex(key);
+BinaryGraphReaderWriter.cs (91) : }
+BinaryGraphReaderWriter.cs (93) : int numEdges = BitConverter.ToInt32(reader.ReadBytes(sizeof(int)));
+BinaryGraphReaderWriter.cs (94) : for (int i=0; i< numEdges; i++)
+BinaryGraphReaderWriter.cs (95) : {
+BinaryGraphReaderWriter.cs (96) : int sourceConvert = BitConverter.ToInt32(reader.ReadBytes(sizeof(int)));
+BinaryGraphReaderWriter.cs (97) : TKey source = keyFromByteArray(reader.ReadBytes(sourceConvert));
+BinaryGraphReaderWriter.cs (98) : int edgeConvert = BitConverter.ToInt32(reader.ReadBytes(sizeof(int)));
+BinaryGraphReaderWriter.cs (99) : TWeight edge = weightFromByteArray(reader.ReadBytes(edgeConvert));
+BinaryGraphReaderWriter.cs (100) : int destinationConvert = BitConverter.ToInt32(reader.ReadBytes(sizeof(int)));
+BinaryGraphReaderWriter.cs (101) : TKey destination = keyFromByteArray(reader.ReadBytes(destinationConvert));
+BinaryGraphReaderWriter.cs (103) : graph.AddEdge(source,destination, edge);
+BinaryGraphReaderWriter.cs (104) : }
 DirectedGraph.cs (9) : Vertex<TElement, TWeight> source = GetVertex(sourceKey);
 DirectedGraph.cs (10) : source.AddEdge(destinationKey, weight);
+DirectedGraph.cs (17) : Vertices.Remove(element);
 DirectedGraph.cs (28) : Vertex<TElement, TWeight> source = GetVertex(sourceKey);
 DirectedGraph.cs (29) : source.RemoveEdge(destKey);
+DistanceCalculator.cs (2) : using System.Linq;
+DistanceCalculator.cs (9) : private UndirectedGraph <string, double> graph;
+DistanceCalculator.cs (20) : //TODO #5.31: Add to the graph a vertex with the name of this city.
+DistanceCalculator.cs (21) : //This method will be called several times before calling CalculateDistances()
+DistanceCalculator.cs (22) : graph.AddVertex(city);
+DistanceCalculator.cs (27) : //TODO #5.32: Set the distance between these two cities in the graph. These cities should already be in the graph.
+DistanceCalculator.cs (28) : // This method will be called several times before calling CalculateDistances()
+DistanceCalculator.cs (29) : graph.AddEdge(fromCity, toCity, distance);
+DistanceCalculator.cs (37) : return null;
+DistanceCalculator.cs (46) : foreach(string neighbour in graph.GetVertex(currentCity).ConnectedElements())
+DistanceCalculator.cs (47) : {
+DistanceCalculator.cs (50) : }
 GraphReaderWriter.cs (3) : using System.Security.Cryptography;
-GraphReaderWriter.cs (20) : str.Replace( "[NEW_LINE]", "\n");
-GraphReaderWriter.cs (21) : str.Replace( "[ARROW]", "->");
 GraphReaderWriter.cs (33) : TKey[] keys = graph.Elements();
 GraphReaderWriter.cs (34) : for(int i = 0; i<keys.Length ; i++)
 GraphReaderWriter.cs (35) : {
@@ -105,6 +134,11 @@ GraphReaderWriter.cs (53) : string destination = EncodeString(keyToString(vecino
 GraphReaderWriter.cs (55) : writer.WriteLine(source + "->"+ weight + "->"+ destination);
 GraphReaderWriter.cs (56) : }
 GraphReaderWriter.cs (57) : }
+GraphReaderWriter.cs (82) : string[] parts = line.Split("->");
+GraphReaderWriter.cs (84) : string decodedLine = DecodeString(parts[0]);
+GraphReaderWriter.cs (91) : {
+GraphReaderWriter.cs (92) : if(line!= "")
+GraphReaderWriter.cs (101) : }
 UnDirectedGraph.cs (32) : int i=0;
 UnDirectedGraph.cs (34) : {
 UnDirectedGraph.cs (35) : connected[i]=key;

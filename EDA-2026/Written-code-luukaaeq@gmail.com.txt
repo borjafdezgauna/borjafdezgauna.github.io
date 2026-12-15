@@ -113,6 +113,269 @@ HashTableDictionary.cs (164) : }
 HashTableDictionary.cs (165) : }
 HashTableDictionary.cs (166) : }
 HashTableDictionary.cs (167) : return values;
+BinaryGraphReaderWriter.cs (27) : TKey[] elements = graph.Elements();
+BinaryGraphReaderWriter.cs (28) : //Vertices
+BinaryGraphReaderWriter.cs (29) : writer.Write(elements.Length);
+BinaryGraphReaderWriter.cs (30) : for (int i = 0; i < elements.Length; i++)
+BinaryGraphReaderWriter.cs (31) : {
+BinaryGraphReaderWriter.cs (32) : WriteBytes(writer, keyToByteArray(elements[i]));
+BinaryGraphReaderWriter.cs (33) : }
+BinaryGraphReaderWriter.cs (34) : //Aristas
+BinaryGraphReaderWriter.cs (35) : writer.Write(graph.EdgeCount());
+BinaryGraphReaderWriter.cs (36) : for (int i = 0; i < elements.Length; i++)
+BinaryGraphReaderWriter.cs (37) : {
+BinaryGraphReaderWriter.cs (38) : TKey[] destinations = graph.GetVertex(elements[i]).ConnectedElements();
+BinaryGraphReaderWriter.cs (39) : for (int j = 0; j < destinations.Length; j++)
+BinaryGraphReaderWriter.cs (40) : {
+BinaryGraphReaderWriter.cs (41) : WriteBytes(writer, keyToByteArray(elements[i]));
+BinaryGraphReaderWriter.cs (42) : WriteBytes(writer, weightToByteArray(graph.GetEdgeWeight(elements[i], destinations[j])));
+BinaryGraphReaderWriter.cs (43) : WriteBytes(writer, keyToByteArray(destinations[j]));
+BinaryGraphReaderWriter.cs (44) : }
+BinaryGraphReaderWriter.cs (45) : }
+BinaryGraphReaderWriter.cs (72) : int numVertices = reader.ReadInt32();
+BinaryGraphReaderWriter.cs (73) : for (int i = 0; i < numVertices; i++)
+BinaryGraphReaderWriter.cs (74) : {
+BinaryGraphReaderWriter.cs (75) : graph.AddVertex(keyFromByteArray(ReadBytes(reader)));
+BinaryGraphReaderWriter.cs (76) : }
+BinaryGraphReaderWriter.cs (77) : int numEdges = reader.ReadInt32();
+BinaryGraphReaderWriter.cs (78) : for (int i = 0; i < numEdges; i++)
+BinaryGraphReaderWriter.cs (79) : {
+BinaryGraphReaderWriter.cs (80) : TKey source = keyFromByteArray(ReadBytes(reader));
+BinaryGraphReaderWriter.cs (81) : TWeight weight = weightFromByteArray(ReadBytes(reader));
+BinaryGraphReaderWriter.cs (82) : TKey destination = keyFromByteArray(ReadBytes(reader));
+BinaryGraphReaderWriter.cs (83) : graph.AddEdge(source, destination, weight);
+BinaryGraphReaderWriter.cs (84) : }
+BinaryGraphReaderWriter.cs (96) : //Primero escribimos cuantos bytes hay y luego los bytes
+BinaryGraphReaderWriter.cs (97) : private void WriteBytes(BinaryWriter writer, byte[] bytes)
+BinaryGraphReaderWriter.cs (98) : {
+BinaryGraphReaderWriter.cs (99) : writer.Write(bytes.Length);
+BinaryGraphReaderWriter.cs (100) : writer.Write(bytes);
+BinaryGraphReaderWriter.cs (101) : }
+BinaryGraphReaderWriter.cs (103) : //Leemos cuantos bytes hay y luego exactamente esos bytes
+BinaryGraphReaderWriter.cs (104) : private byte[] ReadBytes(BinaryReader reader)
+BinaryGraphReaderWriter.cs (105) : {
+BinaryGraphReaderWriter.cs (106) : int length = reader.ReadInt32();
+BinaryGraphReaderWriter.cs (107) : return reader.ReadBytes(length);
+BinaryGraphReaderWriter.cs (108) : }
+DirectedGraph.cs (6) : //Para cada vertice guardamos que vertices tienen una arista hacia el (aristas de entrada)
+DirectedGraph.cs (7) : //Asi, al borrar un vertice no hace falta recorrer todo el grafo
+DirectedGraph.cs (8) : HashTableDictionary<TElement, HashTableDictionary<TElement, bool>> Incoming =
+DirectedGraph.cs (9) : new HashTableDictionary<TElement, HashTableDictionary<TElement, bool>>();
+DirectedGraph.cs (14) : Vertex<TElement, TWeight> sourceVertex = GetVertex(sourceKey);
+DirectedGraph.cs (15) : Vertex<TElement, TWeight> destinationVertex = GetVertex(destinationKey);
+DirectedGraph.cs (16) : if (sourceVertex == null || destinationVertex == null)
+DirectedGraph.cs (17) : return;
+DirectedGraph.cs (18) : //Solo en un sentido: de source a destination
+DirectedGraph.cs (19) : sourceVertex.AddEdge(destinationKey, weight);
+DirectedGraph.cs (20) : HashTableDictionary<TElement, bool> incoming = Incoming.Get(destinationKey);
+DirectedGraph.cs (21) : if (incoming == null)
+DirectedGraph.cs (22) : {
+DirectedGraph.cs (23) : incoming = new HashTableDictionary<TElement, bool>(100);
+DirectedGraph.cs (24) : Incoming.Add(destinationKey, incoming);
+DirectedGraph.cs (25) : }
+DirectedGraph.cs (26) : incoming.Add(sourceKey, true);
+DirectedGraph.cs (33) : Vertex<TElement, TWeight> vertex = GetVertex(element);
+DirectedGraph.cs (34) : if (vertex == null)
+DirectedGraph.cs (35) : return;
+DirectedGraph.cs (36) : //Aristas que llegan a este vertice: las borramos de sus origenes
+DirectedGraph.cs (37) : HashTableDictionary<TElement, bool> incoming = Incoming.Get(element);
+DirectedGraph.cs (38) : if (incoming != null)
+DirectedGraph.cs (39) : {
+DirectedGraph.cs (40) : TElement[] sources = incoming.Keys();
+DirectedGraph.cs (41) : for (int i = 0; i < sources.Length; i++)
+DirectedGraph.cs (42) : {
+DirectedGraph.cs (43) : Vertex<TElement, TWeight> source = GetVertex(sources[i]);
+DirectedGraph.cs (44) : if (source != null)
+DirectedGraph.cs (45) : source.RemoveEdge(element);
+DirectedGraph.cs (46) : }
+DirectedGraph.cs (47) : Incoming.Remove(element);
+DirectedGraph.cs (48) : }
+DirectedGraph.cs (49) : //Aristas que salen de este vertice: este vertice deja de ser entrada de sus destinos
+DirectedGraph.cs (50) : TElement[] destinations = vertex.ConnectedElements();
+DirectedGraph.cs (51) : for (int i = 0; i < destinations.Length; i++)
+DirectedGraph.cs (52) : {
+DirectedGraph.cs (53) : HashTableDictionary<TElement, bool> destIncoming = Incoming.Get(destinations[i]);
+DirectedGraph.cs (54) : if (destIncoming != null)
+DirectedGraph.cs (55) : destIncoming.Remove(element);
+DirectedGraph.cs (56) : }
+DirectedGraph.cs (57) : Vertices.Remove(element);
+DirectedGraph.cs (63) : Vertex<TElement, TWeight> sourceVertex = GetVertex(sourceKey);
+DirectedGraph.cs (64) : if (sourceVertex != null)
+DirectedGraph.cs (65) : sourceVertex.RemoveEdge(destKey);
+DirectedGraph.cs (66) : HashTableDictionary<TElement, bool> incoming = Incoming.Get(destKey);
+DirectedGraph.cs (67) : if (incoming != null)
+DirectedGraph.cs (68) : incoming.Remove(sourceKey);
+DistanceCalculator.cs (8) : UndirectedGraph<string, double> Graph;
+DistanceCalculator.cs (13) : if (isUndirected)
+DistanceCalculator.cs (14) : Graph = new UndirectedGraph<string, double>();
+DistanceCalculator.cs (15) : else
+DistanceCalculator.cs (16) : Graph = new DirectedGraph<string, double>();
+DistanceCalculator.cs (22) : Graph.AddVertex(city);
+DistanceCalculator.cs (28) : Graph.AddEdge(fromCity, toCity, distance);
+DistanceCalculator.cs (36) : string nextCity = null;
+DistanceCalculator.cs (37) : double minDistance = double.MaxValue;
+DistanceCalculator.cs (38) : string[] candidates = nextCityCandidates.Keys();
+DistanceCalculator.cs (39) : for (int i = 0; i < candidates.Length; i++)
+DistanceCalculator.cs (40) : {
+DistanceCalculator.cs (41) : if (!visited.Get(candidates[i]) && nextCityCandidates.Get(candidates[i]) < minDistance)
+DistanceCalculator.cs (42) : {
+DistanceCalculator.cs (43) : minDistance = nextCityCandidates.Get(candidates[i]);
+DistanceCalculator.cs (44) : nextCity = candidates[i];
+DistanceCalculator.cs (45) : }
+DistanceCalculator.cs (46) : }
+DistanceCalculator.cs (47) : return nextCity;
+DistanceCalculator.cs (55) : visited.Add(currentCity, true);
+DistanceCalculator.cs (56) : nextCityCandidates.Remove(currentCity); //ya esta visitada, no es candidata
+DistanceCalculator.cs (57) : double currentDistance = distanceToCity.Get(currentCity);
+DistanceCalculator.cs (58) : string[] neighbours = Graph.GetVertex(currentCity).ConnectedElements();
+DistanceCalculator.cs (59) : for (int i = 0; i < neighbours.Length; i++)
+DistanceCalculator.cs (60) : {
+DistanceCalculator.cs (61) : string neighbour = neighbours[i];
+DistanceCalculator.cs (62) : if (visited.Get(neighbour))
+DistanceCalculator.cs (63) : continue;
+DistanceCalculator.cs (64) : double newDistance = currentDistance + Graph.GetEdgeWeight(currentCity, neighbour);
+DistanceCalculator.cs (65) : //Si por aqui llegamos antes, actualizamos la distancia
+DistanceCalculator.cs (66) : if (newDistance < distanceToCity.Get(neighbour))
+DistanceCalculator.cs (67) : {
+DistanceCalculator.cs (68) : distanceToCity.Add(neighbour, newDistance);
+DistanceCalculator.cs (69) : nextCityCandidates.Add(neighbour, newDistance);
+DistanceCalculator.cs (70) : }
+DistanceCalculator.cs (71) : }
+DistanceCalculator.cs (82) : //Tamano de las tablas segun el numero de ciudades (si no, recorrer 10000 casillas en cada paso es muy lento)
+DistanceCalculator.cs (83) : int size = Graph.VertexCount() + 1;
+DistanceCalculator.cs (84) : IDictionary<string, double> distanceToCity = new HashTableDictionary<string, double>(size);
+DistanceCalculator.cs (85) : IDictionary<string, bool> visited = new HashTableDictionary<string, bool>(size);
+DistanceCalculator.cs (86) : IDictionary<string, double> nextCityCandidates = new HashTableDictionary<string, double>(size);
+DistanceCalculator.cs (88) : //Al principio todas las ciudades estan "infinitamente" lejos, menos la de origen
+DistanceCalculator.cs (89) : string[] cities = Graph.Elements();
+DistanceCalculator.cs (90) : for (int i = 0; i < cities.Length; i++)
+DistanceCalculator.cs (91) : {
+DistanceCalculator.cs (92) : distanceToCity.Add(cities[i], double.MaxValue);
+DistanceCalculator.cs (93) : }
+DistanceCalculator.cs (94) : if (Graph.GetVertex(fromCity) == null)
+DistanceCalculator.cs (95) : return distanceToCity;
+DistanceCalculator.cs (96) : distanceToCity.Add(fromCity, 0);
+DistanceCalculator.cs (98) : string currentCity = fromCity;
+DistanceCalculator.cs (99) : while (currentCity != null)
+DistanceCalculator.cs (100) : {
+DistanceCalculator.cs (101) : CheckNeighbours(distanceToCity, visited, nextCityCandidates, currentCity);
+DistanceCalculator.cs (102) : currentCity = ChooseNextUnvisitedCity(visited, nextCityCandidates);
+DistanceCalculator.cs (103) : }
+DistanceCalculator.cs (104) : return distanceToCity;
+GraphReaderWriter.cs (11) : str = str.Replace("\r", "[RETURN]");
+GraphReaderWriter.cs (12) : str = str.Replace("\n", "[NEW_LINE]");
+GraphReaderWriter.cs (13) : str = str.Replace("->", "[ARROW]");
+GraphReaderWriter.cs (20) : str = str.Replace("[ARROW]", "->");
+GraphReaderWriter.cs (21) : str = str.Replace("[NEW_LINE]", "\n");
+GraphReaderWriter.cs (22) : str = str.Replace("[RETURN]", "\r");
+GraphReaderWriter.cs (34) : TKey[] elements = graph.Elements();
+GraphReaderWriter.cs (35) : //Vertices
+GraphReaderWriter.cs (36) : for (int i = 0; i < elements.Length; i++)
+GraphReaderWriter.cs (37) : {
+GraphReaderWriter.cs (38) : writer.WriteLine(EncodeString(keyToString(elements[i])));
+GraphReaderWriter.cs (39) : }
+GraphReaderWriter.cs (40) : //Linea vacia para separar vertices de aristas
+GraphReaderWriter.cs (41) : writer.WriteLine();
+GraphReaderWriter.cs (42) : //Aristas
+GraphReaderWriter.cs (43) : for (int i = 0; i < elements.Length; i++)
+GraphReaderWriter.cs (44) : {
+GraphReaderWriter.cs (45) : TKey[] destinations = graph.GetVertex(elements[i]).ConnectedElements();
+GraphReaderWriter.cs (46) : for (int j = 0; j < destinations.Length; j++)
+GraphReaderWriter.cs (47) : {
+GraphReaderWriter.cs (48) : string source = EncodeString(keyToString(elements[i]));
+GraphReaderWriter.cs (49) : string weight = EncodeString(weightToString(graph.GetEdgeWeight(elements[i], destinations[j])));
+GraphReaderWriter.cs (50) : string destination = EncodeString(keyToString(destinations[j]));
+GraphReaderWriter.cs (51) : writer.WriteLine(source + "->" + weight + "->" + destination);
+GraphReaderWriter.cs (52) : }
+GraphReaderWriter.cs (53) : }
+GraphReaderWriter.cs (74) : bool readingEdges = false;
+GraphReaderWriter.cs (75) : string line = reader.ReadLine();
+GraphReaderWriter.cs (76) : while (line != null)
+GraphReaderWriter.cs (77) : {
+GraphReaderWriter.cs (78) : if (!readingEdges)
+GraphReaderWriter.cs (79) : {
+GraphReaderWriter.cs (80) : if (line == "")
+GraphReaderWriter.cs (81) : readingEdges = true; //a partir de aqui vienen las aristas
+GraphReaderWriter.cs (82) : else
+GraphReaderWriter.cs (83) : graph.AddVertex(stringToKey(DecodeString(line)));
+GraphReaderWriter.cs (84) : }
+GraphReaderWriter.cs (85) : else if (line != "")
+GraphReaderWriter.cs (86) : {
+GraphReaderWriter.cs (87) : string[] parts = line.Split("->");
+GraphReaderWriter.cs (88) : TKey source = stringToKey(DecodeString(parts[0]));
+GraphReaderWriter.cs (89) : TWeight weight = stringToWeight(DecodeString(parts[1]));
+GraphReaderWriter.cs (90) : TKey destination = stringToKey(DecodeString(parts[2]));
+GraphReaderWriter.cs (91) : graph.AddEdge(source, destination, weight);
+GraphReaderWriter.cs (92) : }
+GraphReaderWriter.cs (93) : line = reader.ReadLine();
+GraphReaderWriter.cs (94) : }
+UnDirectedGraph.cs (7) : protected HashTableDictionary<TElement,Vertex<TElement,TWeight>> Vertices= new HashTableDictionary<TElement, Vertex<TElement, TWeight>>();
+UnDirectedGraph.cs (12) : TElement[] elementos = Elements();
+UnDirectedGraph.cs (13) : for (int i = 0; i < elementos.Length; i++)
+UnDirectedGraph.cs (14) : {
+UnDirectedGraph.cs (15) : output += GetVertex(elementos[i]).ToString() + "\n";
+UnDirectedGraph.cs (16) : }
+UnDirectedGraph.cs (23) : return Vertices.Keys();
+UnDirectedGraph.cs (29) : Vertex<TElement, TWeight> nuevoVertice= new Vertex<TElement, TWeight>(element);
+UnDirectedGraph.cs (30) : Vertices.Add(element, nuevoVertice );
+UnDirectedGraph.cs (36) : Vertex<TElement, TWeight>sourceVertex=GetVertex(source);
+UnDirectedGraph.cs (37) : Vertex<TElement, TWeight> destinationVertex=GetVertex(destination);
+UnDirectedGraph.cs (38) : if (sourceVertex == null || destinationVertex == null)
+UnDirectedGraph.cs (39) : {
+UnDirectedGraph.cs (40) : return;
+UnDirectedGraph.cs (41) : }
+UnDirectedGraph.cs (42) : sourceVertex.AddEdge(destination,weight);
+UnDirectedGraph.cs (43) : destinationVertex.AddEdge(source,weight);
+UnDirectedGraph.cs (48) : return Vertices.Count();
+UnDirectedGraph.cs (54) : int cont=0;
+UnDirectedGraph.cs (55) : TElement[] element= Elements();
+UnDirectedGraph.cs (56) : for(int i = 0; i < element.Length; i++)
+UnDirectedGraph.cs (57) : {
+UnDirectedGraph.cs (58) : cont+=GetVertex(element[i]).EdgeCount();
+UnDirectedGraph.cs (59) : }
+UnDirectedGraph.cs (60) : return cont;
+UnDirectedGraph.cs (65) : Vertex<TElement, TWeight> sourceVertex=GetVertex(source);
+UnDirectedGraph.cs (66) : if(sourceVertex==null){
+UnDirectedGraph.cs (68) : }
+UnDirectedGraph.cs (69) : return sourceVertex.GetEdgeWeight(destination);
+UnDirectedGraph.cs (78) : Vertex<TElement, TWeight>sourceVertex=GetVertex(source);
+UnDirectedGraph.cs (79) : Vertex<TElement, TWeight> destinationVertex=GetVertex(destination);
+UnDirectedGraph.cs (80) : if (sourceVertex != null ){
+UnDirectedGraph.cs (81) : sourceVertex.RemoveEdge(destination);
+UnDirectedGraph.cs (82) : }
+UnDirectedGraph.cs (83) : if (destinationVertex != null)
+UnDirectedGraph.cs (84) : {
+UnDirectedGraph.cs (85) : destinationVertex.RemoveEdge(source);
+UnDirectedGraph.cs (86) : }
+UnDirectedGraph.cs (94) : Vertex<TElement, TWeight> vertex= GetVertex(element);
+UnDirectedGraph.cs (95) : if (vertex == null)
+UnDirectedGraph.cs (96) : {
+UnDirectedGraph.cs (97) : return;
+UnDirectedGraph.cs (98) : }
+UnDirectedGraph.cs (99) : //Quitamos las aristas de los vecinos que apuntan a este vertice
+UnDirectedGraph.cs (100) : TElement[] vecinos = vertex.ConnectedElements();
+UnDirectedGraph.cs (101) : for (int i = 0; i < vecinos.Length; i++)
+UnDirectedGraph.cs (102) : {
+UnDirectedGraph.cs (103) : Vertex<TElement, TWeight> vecino = GetVertex(vecinos[i]);
+UnDirectedGraph.cs (104) : if (vecino != null)
+UnDirectedGraph.cs (105) : vecino.RemoveEdge(element);
+UnDirectedGraph.cs (106) : }
+UnDirectedGraph.cs (107) : Vertices.Remove(element);
+UnDirectedGraph.cs (112) : return Vertices.Get(element);
+Vertex.cs (2) : using System.Collections.Generic;
+Vertex.cs (8) : HashTableDictionary<TElement,TWeight>  Edges;
+Vertex.cs (13) : Element= element;
+Vertex.cs (14) : Edges= new HashTableDictionary<TElement,TWeight>(100);
+Vertex.cs (20) : return Edges.Keys();
+Vertex.cs (26) : Edges.Add(targetElement,weight);
+Vertex.cs (32) : return Edges.Count();
+Vertex.cs (39) : Edges.Remove(targetElement);
+Vertex.cs (45) : return Edges.Get(targetElement);
+Vertex.cs (54) : TElement[] claves= Edges.Keys();
+Vertex.cs (55) : for(int i = 0; i < claves.Length; i++)
+Vertex.cs (56) : {
+Vertex.cs (57) : output+=Element + "->" + Edges.Get(claves[i]) + "->" + claves[i] + "\n" ;
+Vertex.cs (58) : }
 ArrayList.cs (30) : return NumElements;
 ArrayList.cs (36) : if(index<0 || index >= NumElements)
 ArrayList.cs (37) : {

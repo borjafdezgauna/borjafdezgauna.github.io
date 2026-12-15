@@ -234,19 +234,75 @@ DirectedGraph.cs (14) : {
 DirectedGraph.cs (15) : return;
 DirectedGraph.cs (16) : }
 DirectedGraph.cs (18) : src.AddEdge(destinationKey, weight);
-DirectedGraph.cs (26) : Vertex<TElement, TWeight> vertex = GetVertex(element);
-DirectedGraph.cs (28) : if (vertex == null)
-DirectedGraph.cs (29) : {
-DirectedGraph.cs (30) : return;
-DirectedGraph.cs (31) : }
-DirectedGraph.cs (33) : TElement[] keys = Vertices.Keys();
-DirectedGraph.cs (34) : foreach (TElement item in keys)
-DirectedGraph.cs (35) : {
-DirectedGraph.cs (36) : GetVertex(item)?.RemoveEdge(element);
-DirectedGraph.cs (37) : }
-DirectedGraph.cs (39) : // elimina el vértice con ese elemento
-DirectedGraph.cs (40) : Vertices.Remove(element);
-DirectedGraph.cs (47) : GetVertex(sourceKey)?.RemoveEdge(destKey);
+DirectedGraph.cs (26) : foreach (Vertex<TElement, TWeight> v in Vertices.Values())
+DirectedGraph.cs (27) : {
+DirectedGraph.cs (28) : v.RemoveEdge(element);
+DirectedGraph.cs (29) : }
+DirectedGraph.cs (31) : // elimina el vértice con ese elemento
+DirectedGraph.cs (32) : Vertices.Remove(element);
+DirectedGraph.cs (39) : GetVertex(sourceKey)?.RemoveEdge(destKey);
+DistanceCalculator.cs (8) : private UndirectedGraph<string, double> Graph;
+DistanceCalculator.cs (14) : if (isUndirected)
+DistanceCalculator.cs (15) : {
+DistanceCalculator.cs (16) : Graph = new UndirectedGraph<string, double>();
+DistanceCalculator.cs (17) : }
+DistanceCalculator.cs (18) : else
+DistanceCalculator.cs (19) : {
+DistanceCalculator.cs (20) : Graph = new DirectedGraph<string, double>();
+DistanceCalculator.cs (21) : }
+DistanceCalculator.cs (27) : Graph.AddVertex(city);
+DistanceCalculator.cs (33) : Graph.AddEdge(fromCity, toCity, distance);
+DistanceCalculator.cs (42) : string next = null;
+DistanceCalculator.cs (43) : double distance = double.MaxValue;
+DistanceCalculator.cs (45) : foreach (string city in nextCityCandidates.Keys())
+DistanceCalculator.cs (46) : {
+DistanceCalculator.cs (47) : // Evito una llamada extra a la función en caso positivo
+DistanceCalculator.cs (48) : double nextDistance = nextCityCandidates.Get(city);
+DistanceCalculator.cs (50) : if (!visited.Get(city) && nextDistance < distance)
+DistanceCalculator.cs (51) : {
+DistanceCalculator.cs (52) : next = city;
+DistanceCalculator.cs (53) : distance = nextDistance;
+DistanceCalculator.cs (54) : }
+DistanceCalculator.cs (55) : }
+DistanceCalculator.cs (57) : return next;
+DistanceCalculator.cs (66) : Vertex<string, double> current = Graph.GetVertex(currentCity);
+DistanceCalculator.cs (67) : HashTableDictionary<string, double> edges = current.Edges;
+DistanceCalculator.cs (69) : // Distancia del nodo en el que estamos
+DistanceCalculator.cs (70) : double currentDistance = distanceToCity.Get(currentCity);
+DistanceCalculator.cs (72) : foreach (string edge in edges.Keys())
+DistanceCalculator.cs (73) : {
+DistanceCalculator.cs (74) : // Distancia que ya conocemos hasta este nodo
+DistanceCalculator.cs (75) : double cityDistance = distanceToCity.Get(edge);
+DistanceCalculator.cs (77) : // Distancia del nodo actual al nodo vecino
+DistanceCalculator.cs (78) : double currentToNeighbourDistance = edges.Get(edge);
+DistanceCalculator.cs (80) : // Distancia nueva del nodo
+DistanceCalculator.cs (81) : double distance = double.Min(cityDistance, currentDistance + currentToNeighbourDistance);
+DistanceCalculator.cs (83) : // Actualizamos la distancia conocida
+DistanceCalculator.cs (84) : distanceToCity.Add(edge, distance);
+DistanceCalculator.cs (86) : if (!visited.Get(edge))
+DistanceCalculator.cs (87) : {
+DistanceCalculator.cs (88) : nextCityCandidates.Add(edge, distance);
+DistanceCalculator.cs (89) : }
+DistanceCalculator.cs (90) : }
+DistanceCalculator.cs (102) : IDictionary<string, double> distanceToCity = new HashTableDictionary<string, double>(10);
+DistanceCalculator.cs (103) : IDictionary<string, bool> visited = new HashTableDictionary<string, bool>(10);
+DistanceCalculator.cs (104) : IDictionary<string, double> nextCityCandidates = new HashTableDictionary<string, double>(10);
+DistanceCalculator.cs (106) : // Inicializar las variables
+DistanceCalculator.cs (107) : foreach (string city in Graph.Elements())
+DistanceCalculator.cs (108) : {
+DistanceCalculator.cs (109) : distanceToCity.Add(city, city == fromCity ? 0 : double.MaxValue);
+DistanceCalculator.cs (110) : visited.Add(city, false);
+DistanceCalculator.cs (111) : }
+DistanceCalculator.cs (113) : string currentCity = fromCity;
+DistanceCalculator.cs (115) : while (currentCity != null)
+DistanceCalculator.cs (116) : {
+DistanceCalculator.cs (117) : // Actualizar los valores
+DistanceCalculator.cs (118) : CheckNeighbours(distanceToCity, visited, nextCityCandidates, currentCity);
+DistanceCalculator.cs (120) : visited.Add(currentCity, true);
+DistanceCalculator.cs (121) : nextCityCandidates.Remove(currentCity);
+DistanceCalculator.cs (123) : currentCity = ChooseNextUnvisitedCity(visited, nextCityCandidates);
+DistanceCalculator.cs (124) : }
+DistanceCalculator.cs (126) : return distanceToCity;
 GraphReaderWriter.cs (12) : return str.Replace("\r", "[CR]")
 GraphReaderWriter.cs (13) : .Replace("\n", "[NEW_LINE]")
 GraphReaderWriter.cs (14) : .Replace("->", "[ARROW]");
@@ -569,51 +625,50 @@ List.cs (127) : this.m_numItems++;
 List.cs (134) : if (index < 0 || index >= this.m_numItems)
 List.cs (135) : {
 List.cs (137) : }
-List.cs (140) : // Actualizamos el número total de elementos, porque sabemos que el nodo que
-List.cs (141) : // queremos eliminar está dentro de nuestros nodos
-List.cs (142) : this.m_numItems--;
-List.cs (144) : T value; // sin más, definir la variable
-List.cs (146) : // Si es el primero
-List.cs (147) : if (index == 0)
-List.cs (148) : {
-List.cs (149) : value = this.First.Value;
-List.cs (151) : this.First = this.First.Next;
-List.cs (153) : // Claro, si no hay primero, tampoco hay último jeje
-List.cs (154) : if (this.First == null)
-List.cs (155) : {
-List.cs (156) : this.Last = null;
+List.cs (139) : T value; // sin más, definir la variable
+List.cs (141) : // Si es el primero
+List.cs (142) : if (index == 0)
+List.cs (143) : {
+List.cs (144) : value = this.First.Value;
+List.cs (146) : this.First = this.First.Next;
+List.cs (148) : // Claro, si no hay primero, tampoco hay último jeje
+List.cs (149) : if (this.First == null)
+List.cs (150) : {
+List.cs (151) : this.Last = null;
+List.cs (152) : }
+List.cs (153) : else
+List.cs (154) : {
+List.cs (155) : // Si hay First, actualizamos su previo a "ninguno"
+List.cs (156) : this.First.Prev = null;
 List.cs (157) : }
-List.cs (158) : else
-List.cs (159) : {
-List.cs (160) : // Si hay First, actualizamos su previo a "ninguno"
-List.cs (161) : this.First.Prev = null;
-List.cs (162) : }
-List.cs (164) : return value;
-List.cs (165) : }
-List.cs (167) : // Si es el último
-List.cs (168) : if (index == this.m_numItems) // no resto -1 porque ya lo he hecho antes
-List.cs (169) : {
-List.cs (170) : value = this.Last.Value;
-List.cs (172) : this.Last = this.Last.Prev; // nuestro último será el padre
-List.cs (173) : this.Last.Next = null;      // ahora sí, borramos el último
-List.cs (175) : return value;
-List.cs (176) : }
-List.cs (178) : // No puede ser nulo porque ya hemos comprobado los límites del index
-List.cs (179) : ListNode<T> node = this.GetElement(index);
-List.cs (181) : value = node.Value;
-List.cs (183) : // Nos saltamos el nodo actual, ya se encargará el GC de borrarlo
-List.cs (184) : // de memoria.
-List.cs (185) : node.Prev.Next = node.Next;
-List.cs (186) : node.Next.Prev = node.Prev;
-List.cs (188) : return value;
-List.cs (194) : this.First = this.Last = null;
-List.cs (195) : this.m_numItems = 0;
-List.cs (202) : ListNode<T> node = this.First;
-List.cs (204) : while (node != null)
-List.cs (205) : {
-List.cs (206) : yield return node.Value;
-List.cs (208) : node = node.Next;
-List.cs (209) : }
+List.cs (159) : return value;
+List.cs (160) : }
+List.cs (162) : // Si es el último
+List.cs (163) : if (index == this.m_numItems) // no resto -1 porque ya lo he hecho antes
+List.cs (164) : {
+List.cs (165) : value = this.Last.Value;
+List.cs (167) : this.Last = this.Last.Prev; // nuestro último será el padre
+List.cs (168) : this.Last.Next = null;      // ahora sí, borramos el último
+List.cs (170) : return value;
+List.cs (171) : }
+List.cs (173) : // No puede ser nulo porque ya hemos comprobado los límites del index
+List.cs (174) : ListNode<T> node = this.GetElement(index);
+List.cs (176) : value = node.Value;
+List.cs (178) : // Nos saltamos el nodo actual, ya se encargará el GC de borrarlo
+List.cs (179) : // de memoria.
+List.cs (180) : node.Prev.Next = node.Next;
+List.cs (181) : node.Next.Prev = node.Prev;
+List.cs (183) : // Actualizamos el número total de elementos
+List.cs (184) : this.m_numItems--;
+List.cs (186) : return value;
+List.cs (192) : this.First = this.Last = null;
+List.cs (193) : this.m_numItems = 0;
+List.cs (200) : ListNode<T> node = this.First;
+List.cs (202) : while (node != null)
+List.cs (203) : {
+List.cs (204) : yield return node.Value;
+List.cs (206) : node = node.Next;
+List.cs (207) : }
 MergeSort.cs (9) : if (endIndex - startIndex < 0 || startIndex < 0 || endIndex < 0)
 MergeSort.cs (10) : {
 MergeSort.cs (11) : return new int[0]; // array vacío

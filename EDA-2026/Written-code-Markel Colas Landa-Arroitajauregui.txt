@@ -52,30 +52,60 @@ HashTableDictionary.cs (105) : }
 HashTableDictionary.cs (106) : }
 HashTableDictionary.cs (107) : Entries[position].Add(new HashTableDictionaryItem<TKey, TValue>(key, value));
 HashTableDictionary.cs (108) : NumElements++;
-DirectedGraph.cs (17) : TElement[] graphElements = Elements();
-DirectedGraph.cs (18) : for (int i = 0; i < graphElements.Length ; i++)
-DirectedGraph.cs (19) : {
-DirectedGraph.cs (20) : Vertices.Get(graphElements[i]).RemoveEdge(element);
-DirectedGraph.cs (21) : }
-DirectedGraph.cs (22) : Vertices.Remove(element);
-GraphReaderWriter.cs (12) : str.Replace("\n", "[NEWLINE]");
-GraphReaderWriter.cs (13) : str.Replace("->", "[ARROW]");
-GraphReaderWriter.cs (78) : string line = reader.ReadLine();
-GraphReaderWriter.cs (79) : while(line != null && line != "")
-GraphReaderWriter.cs (80) : {
-GraphReaderWriter.cs (81) : string decodedLine = DecodeString(line);
-GraphReaderWriter.cs (82) : TKey key = stringToKey(decodedLine);
-GraphReaderWriter.cs (83) : graph.AddVertex(key);
-GraphReaderWriter.cs (84) : line = reader.ReadLine();
-GraphReaderWriter.cs (85) : }
-GraphReaderWriter.cs (87) : while (line != null)
-GraphReaderWriter.cs (88) : {
-GraphReaderWriter.cs (89) : string[] divided = line.Split("->");
-GraphReaderWriter.cs (90) : TKey source = stringToKey(DecodeString(divided[0]));
-GraphReaderWriter.cs (91) : TKey destination = stringToKey(DecodeString(divided[2]));
-GraphReaderWriter.cs (92) : TWeight weight = stringToWeight(DecodeString(divided[1]));
-GraphReaderWriter.cs (93) : graph.AddEdge(source, destination, weight);
-GraphReaderWriter.cs (94) : }
+BinaryGraphReaderWriter.cs (2) : using System.ComponentModel.DataAnnotations;
+BinaryGraphReaderWriter.cs (28) : int numVertex = graph.VertexCount();
+BinaryGraphReaderWriter.cs (29) : writer.Write(BitConverter.GetBytes(numVertex));
+BinaryGraphReaderWriter.cs (31) : TKey[] keys = graph.Elements();
+BinaryGraphReaderWriter.cs (32) : for(int i = 0; i< keys.Length; i++)
+BinaryGraphReaderWriter.cs (33) : {
+BinaryGraphReaderWriter.cs (34) : byte[] bytes = keyToByteArray(keys[i]);
+BinaryGraphReaderWriter.cs (35) : writer.Write(BitConverter.GetBytes(bytes.Length));
+BinaryGraphReaderWriter.cs (36) : writer.Write(bytes);
+BinaryGraphReaderWriter.cs (37) : }
+BinaryGraphReaderWriter.cs (39) : int numEdges = graph.EdgeCount();
+BinaryGraphReaderWriter.cs (40) : writer.Write(BitConverter.GetBytes(numEdges));
+BinaryGraphReaderWriter.cs (42) : for(int i = 0; i < keys.Length ; i++ )
+BinaryGraphReaderWriter.cs (43) : {
+BinaryGraphReaderWriter.cs (44) : TKey[] destinos = graph.GetVertex(keys[i]).ConnectedElements();
+BinaryGraphReaderWriter.cs (45) : for (int j = 0; j < destinos.Length ; j++)
+BinaryGraphReaderWriter.cs (46) : {
+BinaryGraphReaderWriter.cs (47) : byte[] sourceBytes = keyToByteArray(keys[i]);
+BinaryGraphReaderWriter.cs (48) : byte[] weightBytes = weightToByteArray(graph.GetEdgeWeight(keys[i], destinos[j]));
+BinaryGraphReaderWriter.cs (49) : byte[] destinationBytes = keyToByteArray(destinos[j]);
+BinaryGraphReaderWriter.cs (50) : writer.Write(BitConverter.GetBytes(sourceBytes.Length));
+BinaryGraphReaderWriter.cs (51) : writer.Write(sourceBytes);
+BinaryGraphReaderWriter.cs (52) : writer.Write(BitConverter.GetBytes(weightBytes.Length));
+BinaryGraphReaderWriter.cs (53) : writer.Write(weightBytes);
+BinaryGraphReaderWriter.cs (54) : writer.Write(BitConverter.GetBytes(destinationBytes.Length));
+BinaryGraphReaderWriter.cs (55) : writer.Write(destinationBytes);
+BinaryGraphReaderWriter.cs (56) : }
+BinaryGraphReaderWriter.cs (57) : }
+DirectedGraph.cs (18) : TElement[] graphElements = Elements();
+DirectedGraph.cs (19) : for (int i = 0; i < graphElements.Length ; i++)
+DirectedGraph.cs (20) : {
+DirectedGraph.cs (21) : Vertices.Get(graphElements[i]).RemoveEdge(element);
+DirectedGraph.cs (22) : }
+GraphReaderWriter.cs (12) : str = str.Replace("\n", "[NEW_LINE]");
+GraphReaderWriter.cs (13) : str = str.Replace("->", "[ARROW]");
+GraphReaderWriter.cs (20) : str = str.Replace( "[NEW_LINE]", "\n");
+GraphReaderWriter.cs (21) : str = str.Replace( "[ARROW]", "->");
+GraphReaderWriter.cs (79) : string line = reader.ReadLine();
+GraphReaderWriter.cs (80) : while(line != null && line != "")
+GraphReaderWriter.cs (81) : {
+GraphReaderWriter.cs (85) : TKey key = stringToKey(decodedLine);
+GraphReaderWriter.cs (86) : graph.AddVertex(key);
+GraphReaderWriter.cs (87) : line = reader.ReadLine();
+GraphReaderWriter.cs (88) : }
+GraphReaderWriter.cs (89) : line = reader.ReadLine();
+GraphReaderWriter.cs (90) : while (line != null)
+GraphReaderWriter.cs (93) : {
+GraphReaderWriter.cs (94) : string[] divided = line.Split("->");
+GraphReaderWriter.cs (95) : TKey source = stringToKey(DecodeString(divided[0]));
+GraphReaderWriter.cs (96) : TKey destination = stringToKey(DecodeString(divided[2]));
+GraphReaderWriter.cs (97) : TWeight weight = stringToWeight(DecodeString(divided[1]));
+GraphReaderWriter.cs (98) : graph.AddEdge(source, destination, weight);
+GraphReaderWriter.cs (99) : line = reader.ReadLine();
+GraphReaderWriter.cs (100) : }
 UnDirectedGraph.cs (1) : using System;
 UnDirectedGraph.cs (10) : protected HashTableDictionary<TElement, Vertex<TElement, TWeight>> Vertices = new HashTableDictionary<TElement, Vertex<TElement, TWeight>>();
 UnDirectedGraph.cs (15) : TElement[] keys = Vertices.Keys();

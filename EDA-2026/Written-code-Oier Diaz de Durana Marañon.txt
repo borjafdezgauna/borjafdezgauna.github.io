@@ -107,16 +107,49 @@ HashTableDictionary.cs (166) : }
 HashTableDictionary.cs (167) : }
 HashTableDictionary.cs (169) : }
 HashTableDictionary.cs (170) : return values;
-BinaryGraphReaderWriter.cs (27) : // Write(byte[])
-BinaryGraphReaderWriter.cs (28) : // byte[] BitConverter.GetBytes(int) para int
-BinaryGraphReaderWriter.cs (29) : // byte[] UTF8Encoding.UTF8.GetBytes(string) para string
-BinaryGraphReaderWriter.cs (30) : // byte[] BitConverter.getBytes(double) para double
-BinaryGraphReaderWriter.cs (31) : // int BitConverter.ToInt32(byte[])
-BinaryGraphReaderWriter.cs (32) : // int BitConverter.ToDouble(byte[])
-BinaryGraphReaderWriter.cs (33) : // string UTF8Encoding.UTF8.GetString(byte[])
-BinaryGraphReaderWriter.cs (34) : // byte[] ReadBytes(int)
-BinaryGraphReaderWriter.cs (35) : // sizeof(int)
-BinaryGraphReaderWriter.cs (36) : // sizeof(double)
+BinaryGraphReaderWriter.cs (4) : using System.Text;
+BinaryGraphReaderWriter.cs (28) : // Write(byte[])
+BinaryGraphReaderWriter.cs (29) : // byte[] BitConverter.GetBytes(int) para int
+BinaryGraphReaderWriter.cs (30) : // byte[] UTF8Encoding.UTF8.GetBytes(string) para string
+BinaryGraphReaderWriter.cs (31) : // byte[] BitConverter.getBytes(double) para double
+BinaryGraphReaderWriter.cs (32) : // int BitConverter.ToInt32(byte[])
+BinaryGraphReaderWriter.cs (33) : // int BitConverter.ToDouble(byte[])
+BinaryGraphReaderWriter.cs (34) : // string UTF8Encoding.UTF8.GetString(byte[])
+BinaryGraphReaderWriter.cs (35) : // byte[] ReadBytes(int)
+BinaryGraphReaderWriter.cs (36) : // sizeof(int)
+BinaryGraphReaderWriter.cs (37) : // sizeof(double)
+BinaryGraphReaderWriter.cs (40) : int edgeCount = graph.EdgeCount();
+BinaryGraphReaderWriter.cs (41) : byte[] bytes;
+BinaryGraphReaderWriter.cs (42) : bytes = BitConverter.GetBytes(vertexCount);
+BinaryGraphReaderWriter.cs (43) : writer.Write(bytes.Length);
+BinaryGraphReaderWriter.cs (44) : writer.Write(bytes);
+BinaryGraphReaderWriter.cs (45) : for (int i = 0; i < vertexCount; i++)
+BinaryGraphReaderWriter.cs (46) : {
+BinaryGraphReaderWriter.cs (47) : bytes = keyToByteArray(vertices[i]);
+BinaryGraphReaderWriter.cs (48) : writer.Write(bytes.Length);
+BinaryGraphReaderWriter.cs (49) : writer.Write(bytes);
+BinaryGraphReaderWriter.cs (50) : }
+BinaryGraphReaderWriter.cs (51) : bytes = BitConverter.GetBytes(edgeCount);
+BinaryGraphReaderWriter.cs (52) : writer.Write(bytes.Length);
+BinaryGraphReaderWriter.cs (53) : writer.Write(bytes);
+BinaryGraphReaderWriter.cs (54) : for (int i = 0; i < vertexCount; i++)
+BinaryGraphReaderWriter.cs (55) : {
+BinaryGraphReaderWriter.cs (56) : Vertex<TKey, TWeight> vertex = graph.GetVertex(vertices[i]);
+BinaryGraphReaderWriter.cs (57) : int c = vertex.EdgeCount();
+BinaryGraphReaderWriter.cs (58) : TKey[] elements = vertex.ConnectedElements();
+BinaryGraphReaderWriter.cs (59) : for (int j = 0; j < c; j++)
+BinaryGraphReaderWriter.cs (60) : {
+BinaryGraphReaderWriter.cs (61) : bytes = keyToByteArray(vertices[i]);
+BinaryGraphReaderWriter.cs (62) : writer.Write(bytes.Length);
+BinaryGraphReaderWriter.cs (63) : writer.Write(bytes);
+BinaryGraphReaderWriter.cs (64) : bytes = weightToByteArray(vertex.GetEdgeWeight(elements[j]));
+BinaryGraphReaderWriter.cs (65) : writer.Write(bytes.Length);
+BinaryGraphReaderWriter.cs (66) : writer.Write(bytes);
+BinaryGraphReaderWriter.cs (67) : bytes = keyToByteArray(elements[j]);
+BinaryGraphReaderWriter.cs (68) : writer.Write(bytes.Length);
+BinaryGraphReaderWriter.cs (69) : writer.Write(bytes);
+BinaryGraphReaderWriter.cs (70) : }
+BinaryGraphReaderWriter.cs (72) : }
 DirectedGraph.cs (9) : Vertices.Get(sourceKey).AddEdge(destinationKey, weight);
 DirectedGraph.cs (16) : TElement[] verticesConectados;
 DirectedGraph.cs (17) : Vertex<TElement, TWeight>[] vertices = Vertices.Values();
@@ -138,45 +171,72 @@ DirectedGraph.cs (37) : if(Vertices.Get(sourceKey).GetEdgeWeight(destKey) != nul
 DirectedGraph.cs (38) : {
 DirectedGraph.cs (39) : Vertices.Get(sourceKey).RemoveEdge(destKey);
 DirectedGraph.cs (40) : }
+DistanceCalculator.cs (8) : UndirectedGraph<string, double> grafo;
+DistanceCalculator.cs (14) : if (isUndirected)
+DistanceCalculator.cs (15) : grafo = new UndirectedGraph<string, double>();
+DistanceCalculator.cs (16) : else grafo = new DirectedGraph<string, double>();
+DistanceCalculator.cs (22) : grafo.AddVertex(city);
+DistanceCalculator.cs (28) : grafo.AddEdge(fromCity, toCity, distance);
+DistanceCalculator.cs (36) : string[] candidates = nextCityCandidates.Keys();
+DistanceCalculator.cs (37) : string[] visitados = visited.Keys();
+DistanceCalculator.cs (38) : double[] pesos = nextCityCandidates.Values();
+DistanceCalculator.cs (39) : double min = double.MaxValue;
+DistanceCalculator.cs (40) : for (int i = 0; i < candidates.Length; i++)
+DistanceCalculator.cs (41) : {
+DistanceCalculator.cs (42) : for (int j = 0; j < visitados.Length; i++)
+DistanceCalculator.cs (43) : if (candidates[i] != visitados[j] && !visited.Values()[j])
+DistanceCalculator.cs (44) : {
+DistanceCalculator.cs (45) : if (min > pesos[i])
+DistanceCalculator.cs (46) : min = pesos[i];
+DistanceCalculator.cs (47) : }
+DistanceCalculator.cs (48) : }
 GraphReaderWriter.cs (3) : using System.Runtime.InteropServices;
 GraphReaderWriter.cs (12) : str.Replace("\n", "[NEW_LINE]");
 GraphReaderWriter.cs (13) : str.Replace("->", "[ARROW]");
-GraphReaderWriter.cs (20) : str.Replace("[NEW_LINE]", "\n");
-GraphReaderWriter.cs (21) : str.Replace("[ARROW]", "->");
-GraphReaderWriter.cs (33) : int vertexCount = graph.VertexCount();
-GraphReaderWriter.cs (34) : TKey[] vertices = graph.Elements();
-GraphReaderWriter.cs (35) : for(int i = 0;i<vertexCount;i++)
-GraphReaderWriter.cs (36) : {
-GraphReaderWriter.cs (37) : string str = keyToString(vertices[i]);
-GraphReaderWriter.cs (38) : writer.WriteLine(EncodeString(keyToString(vertices[i])));
-GraphReaderWriter.cs (39) : }
-GraphReaderWriter.cs (40) : writer.WriteLine(EncodeString("\n"));
-GraphReaderWriter.cs (41) : for(int i = 0; i<vertexCount;i++)
-GraphReaderWriter.cs (42) : {
-GraphReaderWriter.cs (43) : string strConTodo = graph.GetVertex(vertices[i]).ToString();
-GraphReaderWriter.cs (44) : for(int j = 0;j < graph.GetVertex(vertices[i]).EdgeCount();j++)
-GraphReaderWriter.cs (45) : {
-GraphReaderWriter.cs (46) : string str = strConTodo.Split("\n")[j];
-GraphReaderWriter.cs (47) : writer.WriteLine(EncodeString(str));
-GraphReaderWriter.cs (48) : }
-GraphReaderWriter.cs (49) : }
-GraphReaderWriter.cs (70) : string str = DecodeString(reader.ReadLine());
-GraphReaderWriter.cs (71) : while(str != "")
-GraphReaderWriter.cs (72) : {
-GraphReaderWriter.cs (73) : graph.AddVertex(stringToKey(str));
-GraphReaderWriter.cs (74) : str = DecodeString(reader.ReadLine());
-GraphReaderWriter.cs (75) : }
-GraphReaderWriter.cs (76) : str = DecodeString(reader.ReadLine());
-GraphReaderWriter.cs (77) : str = DecodeString(reader.ReadLine());
-GraphReaderWriter.cs (78) : while(str != null)
-GraphReaderWriter.cs (79) : {
-GraphReaderWriter.cs (80) : string[] strings =  str.Split("->");
-GraphReaderWriter.cs (81) : graph.AddEdge(stringToKey(strings[0]),stringToKey(strings[2]),stringToWeight(strings[1]));
-GraphReaderWriter.cs (82) : string antinull = reader.ReadLine();
-GraphReaderWriter.cs (83) : if(antinull != null)
-GraphReaderWriter.cs (84) : str = DecodeString(antinull);
-GraphReaderWriter.cs (85) : else str = null;
-GraphReaderWriter.cs (86) : }
+GraphReaderWriter.cs (14) : str.Replace(" ", "[SPACE]");
+GraphReaderWriter.cs (15) : str.Replace("\t", "[TAB]");
+GraphReaderWriter.cs (16) : str.Replace("\"", "[BARRACOMILLAS]");
+GraphReaderWriter.cs (17) : str.Replace(":", "[COLON]");
+GraphReaderWriter.cs (24) : str.Replace("[NEW_LINE]", "\n");
+GraphReaderWriter.cs (25) : str.Replace("[ARROW]", "->");
+GraphReaderWriter.cs (26) : str.Replace("[SPACE]", " ");
+GraphReaderWriter.cs (27) : str.Replace("[TAB]", "\t");
+GraphReaderWriter.cs (28) : str.Replace("[BARRACOMILLAS]", "\"");
+GraphReaderWriter.cs (29) : str.Replace("[COLON]", ":");
+GraphReaderWriter.cs (41) : int vertexCount = graph.VertexCount();
+GraphReaderWriter.cs (42) : TKey[] vertices = graph.Elements();
+GraphReaderWriter.cs (43) : for(int i = 0;i<vertexCount;i++)
+GraphReaderWriter.cs (44) : {
+GraphReaderWriter.cs (45) : string str = keyToString(vertices[i]);
+GraphReaderWriter.cs (46) : writer.WriteLine(EncodeString(keyToString(vertices[i])));
+GraphReaderWriter.cs (47) : }
+GraphReaderWriter.cs (48) : writer.WriteLine("\n");
+GraphReaderWriter.cs (49) : for(int i = 0; i<vertexCount;i++)
+GraphReaderWriter.cs (50) : {
+GraphReaderWriter.cs (51) : string strConTodo = graph.GetVertex(vertices[i]).ToString();
+GraphReaderWriter.cs (52) : for(int j = 0;j < graph.GetVertex(vertices[i]).EdgeCount();j++)
+GraphReaderWriter.cs (53) : {
+GraphReaderWriter.cs (54) : string str = strConTodo.Split("\n")[j];
+GraphReaderWriter.cs (55) : writer.WriteLine(EncodeString(str));
+GraphReaderWriter.cs (56) : }
+GraphReaderWriter.cs (57) : }
+GraphReaderWriter.cs (78) : string str = DecodeString(reader.ReadLine());
+GraphReaderWriter.cs (79) : while(str != "")
+GraphReaderWriter.cs (80) : {
+GraphReaderWriter.cs (81) : graph.AddVertex(stringToKey(str));
+GraphReaderWriter.cs (82) : str = DecodeString(reader.ReadLine());
+GraphReaderWriter.cs (83) : }
+GraphReaderWriter.cs (84) : str = DecodeString(reader.ReadLine());
+GraphReaderWriter.cs (85) : str = DecodeString(reader.ReadLine());
+GraphReaderWriter.cs (86) : while(str != null)
+GraphReaderWriter.cs (87) : {
+GraphReaderWriter.cs (88) : string[] strings =  str.Split("->");
+GraphReaderWriter.cs (89) : graph.AddEdge(stringToKey(strings[0]),stringToKey(strings[2]),stringToWeight(strings[1]));
+GraphReaderWriter.cs (90) : string antinull = reader.ReadLine();
+GraphReaderWriter.cs (91) : if(antinull != null)
+GraphReaderWriter.cs (92) : str = DecodeString(antinull);
+GraphReaderWriter.cs (93) : else str = null;
+GraphReaderWriter.cs (94) : }
 UnDirectedGraph.cs (12) : protected HashTableDictionary<TElement, Vertex<TElement, TWeight>> Vertices = new HashTableDictionary<TElement, Vertex<TElement, TWeight>>();
 UnDirectedGraph.cs (19) : for (int i = 0; i < VertexCount(); i++)
 UnDirectedGraph.cs (20) : output += Vertices.Values()[i].ToString()+"\n";

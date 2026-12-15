@@ -131,6 +131,49 @@ DirectedGraph.cs (28) : /*RemoveEdge(element, otherElement);*/
 DirectedGraph.cs (29) : }
 DirectedGraph.cs (35) : Vertex<TElement, TWeight> sourceV = GetVertex(sourceKey);
 DirectedGraph.cs (37) : sourceV.RemoveEdge(destKey);
+GraphReaderWriter.cs (11) : str = str.Replace("->", "[ARROW]");
+GraphReaderWriter.cs (12) : str = str.Replace("\n", "[NEW_LINE]");
+GraphReaderWriter.cs (19) : str = str.Replace("[ARROW]", "->");
+GraphReaderWriter.cs (20) : str = str.Replace("[NEW_LINE]", "\n");
+GraphReaderWriter.cs (32) : foreach (TKey element in graph.Elements())
+GraphReaderWriter.cs (33) : {
+GraphReaderWriter.cs (34) : writer.WriteLine(EncodeString(keyToString(element)));
+GraphReaderWriter.cs (35) : }
+GraphReaderWriter.cs (36) : writer.WriteLine();
+GraphReaderWriter.cs (38) : foreach (TKey sourceV in graph.Elements())
+GraphReaderWriter.cs (39) : {
+GraphReaderWriter.cs (40) : Vertex<TKey, TWeight> vertex = graph.GetVertex(sourceV);
+GraphReaderWriter.cs (42) : foreach (TKey destinationV in vertex.ConnectedElements())
+GraphReaderWriter.cs (43) : {
+GraphReaderWriter.cs (44) : string sourceStr = EncodeString(keyToString(sourceV));
+GraphReaderWriter.cs (46) : string weightStr = EncodeString(weightToString(graph.GetEdgeWeight(sourceV, destinationV)));
+GraphReaderWriter.cs (48) : string destinationStr = EncodeString(keyToString(destinationV));
+GraphReaderWriter.cs (50) : writer.WriteLine(sourceStr  + "->" + weightStr  + "->" + destinationStr);
+GraphReaderWriter.cs (51) : }
+GraphReaderWriter.cs (52) : }
+GraphReaderWriter.cs (73) : string line;
+GraphReaderWriter.cs (74) : bool readingEdges = false;
+GraphReaderWriter.cs (76) : while ((line = reader.ReadLine()) != null)
+GraphReaderWriter.cs (77) : {
+GraphReaderWriter.cs (78) : if (line == "")
+GraphReaderWriter.cs (79) : readingEdges = true;
+GraphReaderWriter.cs (81) : else
+GraphReaderWriter.cs (82) : {
+GraphReaderWriter.cs (83) : if (!readingEdges)
+GraphReaderWriter.cs (84) : {
+GraphReaderWriter.cs (85) : TKey element = stringToKey(DecodeString(line));
+GraphReaderWriter.cs (86) : graph.AddVertex(element);
+GraphReaderWriter.cs (87) : }
+GraphReaderWriter.cs (88) : else
+GraphReaderWriter.cs (89) : {
+GraphReaderWriter.cs (90) : string[] parts = line.Split(new string[] { "->" }, StringSplitOptions.None);
+GraphReaderWriter.cs (92) : TKey sourceV = stringToKey(DecodeString(parts[0]));
+GraphReaderWriter.cs (93) : TWeight weightV = stringToWeight(DecodeString(parts[1]));
+GraphReaderWriter.cs (94) : TKey destinationV = stringToKey(DecodeString(parts[2]));
+GraphReaderWriter.cs (96) : graph.AddEdge(sourceV, destinationV, weightV);
+GraphReaderWriter.cs (97) : }
+GraphReaderWriter.cs (98) : }
+GraphReaderWriter.cs (99) : }
 UnDirectedGraph.cs (10) : protected HashTableDictionary<TElement, Vertex<TElement, TWeight>> Vertices;
 UnDirectedGraph.cs (11) : public UndirectedGraph()
 UnDirectedGraph.cs (12) : {
