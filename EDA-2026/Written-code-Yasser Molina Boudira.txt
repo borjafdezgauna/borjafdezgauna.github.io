@@ -211,9 +211,53 @@ DistanceCalculator.cs (34) : // This method will be called several times before 
 DistanceCalculator.cs (36) : graph.AddEdge(fromCity,toCity,distance);
 DistanceCalculator.cs (42) : //TODO #5.33: Choose the candidate with the minimum distance from nextCityCandidates
 DistanceCalculator.cs (43) : //  that hasn't been visited yet
-DistanceCalculator.cs (46) : foreach(string city in nextCityCandidates.Keys())
-DistanceCalculator.cs (47) : {
-DistanceCalculator.cs (49) : }
+DistanceCalculator.cs (46) : double minDistancia = double.MaxValue;
+DistanceCalculator.cs (47) : string nextCity = null;
+DistanceCalculator.cs (49) : foreach (string city in nextCityCandidates.Keys())
+DistanceCalculator.cs (50) : {
+DistanceCalculator.cs (51) : if (!visited.Get(city) && nextCityCandidates.Get(city) < minDistancia)
+DistanceCalculator.cs (52) : {
+DistanceCalculator.cs (53) : minDistancia = nextCityCandidates.Get(city);
+DistanceCalculator.cs (54) : nextCity = city;
+DistanceCalculator.cs (55) : }
+DistanceCalculator.cs (56) : }
+DistanceCalculator.cs (58) : return nextCity;
+DistanceCalculator.cs (65) : //TODO #5.34: Add to nextCityCandidates all the neighbours of the currentCity,
+DistanceCalculator.cs (66) : // updating their distances in distanceToCity too
+DistanceCalculator.cs (68) : Vertex<string, double> vertex = graph.GetVertex(currentCity);
+DistanceCalculator.cs (70) : foreach (string neighbour in vertex.ConnectedElements())
+DistanceCalculator.cs (71) : {
+DistanceCalculator.cs (72) : if (!visited.Get(neighbour))
+DistanceCalculator.cs (73) : {
+DistanceCalculator.cs (74) : double newDistance = distanceToCity.Get(currentCity) + vertex.GetEdgeWeight(neighbour);
+DistanceCalculator.cs (76) : if (newDistance < distanceToCity.Get(neighbour))
+DistanceCalculator.cs (77) : {
+DistanceCalculator.cs (78) : distanceToCity.Remove(neighbour);
+DistanceCalculator.cs (79) : distanceToCity.Add(neighbour, newDistance);
+DistanceCalculator.cs (81) : nextCityCandidates.Remove(neighbour);
+DistanceCalculator.cs (82) : nextCityCandidates.Add(neighbour, newDistance);
+DistanceCalculator.cs (83) : }
+DistanceCalculator.cs (84) : }
+DistanceCalculator.cs (85) : }
+DistanceCalculator.cs (97) : IDictionary<string, double> distanceToCity = new BinaryTreeDictionary<string, double>();
+DistanceCalculator.cs (98) : IDictionary<string, bool> visited = new BinaryTreeDictionary<string, bool>();
+DistanceCalculator.cs (99) : IDictionary<string, double> nextCityCandidates = new BinaryTreeDictionary<string, double>();
+DistanceCalculator.cs (101) : // Inicializar diccionarios
+DistanceCalculator.cs (102) : foreach (string city in graph.Elements())
+DistanceCalculator.cs (103) : {
+DistanceCalculator.cs (104) : distanceToCity.Add(city, double.MaxValue);
+DistanceCalculator.cs (105) : visited.Add(city, false);
+DistanceCalculator.cs (106) : }
+DistanceCalculator.cs (108) : distanceToCity.Add(fromCity, 0);
+DistanceCalculator.cs (110) : string currentCity = fromCity;
+DistanceCalculator.cs (112) : while (currentCity != null)
+DistanceCalculator.cs (113) : {
+DistanceCalculator.cs (114) : CheckNeighbours(distanceToCity, visited, nextCityCandidates, currentCity);
+DistanceCalculator.cs (116) : visited.Remove(currentCity);
+DistanceCalculator.cs (117) : visited.Add(currentCity, true);
+DistanceCalculator.cs (119) : currentCity = ChooseNextUnvisitedCity(visited, nextCityCandidates);
+DistanceCalculator.cs (120) : }
+DistanceCalculator.cs (122) : return distanceToCity;
 GraphReaderWriter.cs (5) : using System.Collections;
 GraphReaderWriter.cs (6) : using System.Globalization;
 GraphReaderWriter.cs (15) : return str.Replace("->", "[ARROW]")
