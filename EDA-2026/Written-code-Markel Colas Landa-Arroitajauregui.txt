@@ -31,27 +31,29 @@ HashTableDictionary.cs (73) : int position = PositionOf(key);
 HashTableDictionary.cs (75) : if(Entries[position] != null)
 HashTableDictionary.cs (76) : {
 HashTableDictionary.cs (78) : {
-HashTableDictionary.cs (79) : if(Entries[position].Get(i).Key.Equals(key))
-HashTableDictionary.cs (80) : {
-HashTableDictionary.cs (81) : return Entries[position].Get(i).Value;
-HashTableDictionary.cs (82) : }
+HashTableDictionary.cs (79) : HashTableDictionaryItem<TKey, TValue> entry = Entries[position].Get(i);
+HashTableDictionary.cs (80) : if(entry.Key.Equals(key))
+HashTableDictionary.cs (81) : {
+HashTableDictionary.cs (82) : return entry.Value;
 HashTableDictionary.cs (83) : }
 HashTableDictionary.cs (84) : }
-HashTableDictionary.cs (93) : int position = PositionOf(key);
-HashTableDictionary.cs (95) : if(Entries[position] is null)
-HashTableDictionary.cs (96) : {
-HashTableDictionary.cs (97) : Entries[position] = new List<HashTableDictionaryItem<TKey, TValue>>();
-HashTableDictionary.cs (98) : }
-HashTableDictionary.cs (99) : for(int i = 0; i < Entries[position].Count(); i++)
-HashTableDictionary.cs (100) : {
-HashTableDictionary.cs (101) : if(Entries[position].Get(i).Key.Equals(key))
-HashTableDictionary.cs (102) : {
-HashTableDictionary.cs (103) : Entries[position].Get(i).Value = value;
-HashTableDictionary.cs (104) : return;
-HashTableDictionary.cs (105) : }
-HashTableDictionary.cs (106) : }
-HashTableDictionary.cs (107) : Entries[position].Add(new HashTableDictionaryItem<TKey, TValue>(key, value));
-HashTableDictionary.cs (108) : NumElements++;
+HashTableDictionary.cs (85) : }
+HashTableDictionary.cs (94) : int position = PositionOf(key);
+HashTableDictionary.cs (96) : if(Entries[position] is null)
+HashTableDictionary.cs (97) : {
+HashTableDictionary.cs (98) : Entries[position] = new List<HashTableDictionaryItem<TKey, TValue>>();
+HashTableDictionary.cs (99) : }
+HashTableDictionary.cs (100) : for(int i = 0; i < Entries[position].Count(); i++)
+HashTableDictionary.cs (101) : {
+HashTableDictionary.cs (102) : HashTableDictionaryItem<TKey, TValue> entry = Entries[position].Get(i);
+HashTableDictionary.cs (103) : if(entry.Key.Equals(key))
+HashTableDictionary.cs (104) : {
+HashTableDictionary.cs (105) : entry.Value = value;
+HashTableDictionary.cs (106) : return;
+HashTableDictionary.cs (107) : }
+HashTableDictionary.cs (108) : }
+HashTableDictionary.cs (109) : Entries[position].Add(new HashTableDictionaryItem<TKey, TValue>(key, value));
+HashTableDictionary.cs (110) : NumElements++;
 BinaryGraphReaderWriter.cs (2) : using System.ComponentModel.DataAnnotations;
 BinaryGraphReaderWriter.cs (28) : int numVertex = graph.VertexCount();
 BinaryGraphReaderWriter.cs (29) : writer.Write(BitConverter.GetBytes(numVertex));
@@ -80,11 +82,12 @@ BinaryGraphReaderWriter.cs (54) : writer.Write(BitConverter.GetBytes(destination
 BinaryGraphReaderWriter.cs (55) : writer.Write(destinationBytes);
 BinaryGraphReaderWriter.cs (56) : }
 BinaryGraphReaderWriter.cs (57) : }
-DirectedGraph.cs (18) : TElement[] graphElements = Elements();
-DirectedGraph.cs (19) : for (int i = 0; i < graphElements.Length ; i++)
-DirectedGraph.cs (20) : {
-DirectedGraph.cs (21) : Vertices.Get(graphElements[i]).RemoveEdge(element);
-DirectedGraph.cs (22) : }
+DirectedGraph.cs (19) : TElement[] graphElements = Elements();
+DirectedGraph.cs (20) : for (int i = 0; i < graphElements.Length ; i++)
+DirectedGraph.cs (21) : {
+DirectedGraph.cs (22) : Vertices.Get(graphElements[i]).RemoveEdge(element);
+DirectedGraph.cs (23) : }
+DirectedGraph.cs (32) : Vertices.Get(sourceKey).RemoveEdge(destKey);
 DistanceCalculator.cs (15) : if (isUndirected)
 DistanceCalculator.cs (16) : {
 DistanceCalculator.cs (17) : graph = new UndirectedGraph<string, double>();
@@ -95,36 +98,46 @@ DistanceCalculator.cs (21) : graph = new DirectedGraph<string, double>();
 DistanceCalculator.cs (22) : }
 DistanceCalculator.cs (44) : string minDistanceCity = null;
 DistanceCalculator.cs (45) : double minDistance = double.MaxValue;
-DistanceCalculator.cs (46) : foreach (string city in nextCityCandidates.Keys())
-DistanceCalculator.cs (47) : {
-DistanceCalculator.cs (48) : if(visited.Get(city) == false)
-DistanceCalculator.cs (49) : {
-DistanceCalculator.cs (50) : double distance = nextCityCandidates.Get(city);
-DistanceCalculator.cs (51) : if (distance < minDistance)
-DistanceCalculator.cs (52) : {
-DistanceCalculator.cs (53) : minDistance = distance;
-DistanceCalculator.cs (54) : minDistanceCity = city;
-DistanceCalculator.cs (55) : }
+DistanceCalculator.cs (47) : foreach (string city in nextCityCandidates.Keys())
+DistanceCalculator.cs (48) : {
+DistanceCalculator.cs (49) : if(visited.Get(city) == false)
+DistanceCalculator.cs (50) : {
+DistanceCalculator.cs (51) : double distance = nextCityCandidates.Get(city);
+DistanceCalculator.cs (52) : if (distance < minDistance)
+DistanceCalculator.cs (53) : {
+DistanceCalculator.cs (54) : minDistance = distance;
+DistanceCalculator.cs (55) : minDistanceCity = city;
 DistanceCalculator.cs (56) : }
 DistanceCalculator.cs (57) : }
-DistanceCalculator.cs (58) : return minDistanceCity;
-DistanceCalculator.cs (92) : IDictionary<string, double> distanceToCity = new BinaryTreeDictionary<string, double>();
-DistanceCalculator.cs (93) : IDictionary<string, bool> visited = new HashTableDictionary<string, bool>();
-DistanceCalculator.cs (94) : IDictionary<string, double> nextCityCandidates = new HashTableDictionary<string, double>();
-DistanceCalculator.cs (96) : string[] cities = graph.Elements();
-DistanceCalculator.cs (97) : /*for (int i = 0 ; i < cities.Length ; i++)
-DistanceCalculator.cs (98) : {
-DistanceCalculator.cs (99) : visited.Add(cities[i], false);
-DistanceCalculator.cs (100) : }
-DistanceCalculator.cs (101) : */
-DistanceCalculator.cs (102) : distanceToCity.Add(fromCity, 0);
-DistanceCalculator.cs (103) : string currentCity = fromCity;
-DistanceCalculator.cs (105) : while(currentCity != null)
+DistanceCalculator.cs (58) : }
+DistanceCalculator.cs (59) : return minDistanceCity;
+DistanceCalculator.cs (76) : //distanceToCity.Remove(neighbour);
+DistanceCalculator.cs (78) : //nextCityCandidates.Remove(neighbour);
+DistanceCalculator.cs (93) : IDictionary<string, double> distanceToCity = new HashTableDictionary<string, double>();
+DistanceCalculator.cs (94) : IDictionary<string, bool> visited = new HashTableDictionary<string, bool>();
+DistanceCalculator.cs (95) : IDictionary<string, double> nextCityCandidates = new HashTableDictionary<string, double>();
+DistanceCalculator.cs (97) : string[] cities = graph.Elements();
+DistanceCalculator.cs (98) : for (int i = 0 ; i < cities.Length ; i++)
+DistanceCalculator.cs (99) : {
+DistanceCalculator.cs (100) : visited.Add(cities[i], false);
+DistanceCalculator.cs (101) : if (cities[i] == fromCity)
+DistanceCalculator.cs (102) : {
+DistanceCalculator.cs (103) : distanceToCity.Add(cities[i], 0);
+DistanceCalculator.cs (104) : }
+DistanceCalculator.cs (105) : else
 DistanceCalculator.cs (106) : {
-DistanceCalculator.cs (107) : visited.Add(currentCity, true);
-DistanceCalculator.cs (108) : CheckNeighbours(distanceToCity, visited, nextCityCandidates, currentCity);
-DistanceCalculator.cs (109) : currentCity = ChooseNextUnvisitedCity(visited, nextCityCandidates);
-DistanceCalculator.cs (110) : }
+DistanceCalculator.cs (107) : distanceToCity.Add(cities[i], double.MaxValue);
+DistanceCalculator.cs (108) : }
+DistanceCalculator.cs (109) : }
+DistanceCalculator.cs (111) : string currentCity = fromCity;
+DistanceCalculator.cs (113) : while(currentCity != null)
+DistanceCalculator.cs (114) : {
+DistanceCalculator.cs (115) : //visited.Remove(currentCity);
+DistanceCalculator.cs (116) : visited.Add(currentCity, true);
+DistanceCalculator.cs (118) : CheckNeighbours(distanceToCity, visited, nextCityCandidates, currentCity);
+DistanceCalculator.cs (119) : currentCity = ChooseNextUnvisitedCity(visited, nextCityCandidates);
+DistanceCalculator.cs (120) : }
+DistanceCalculator.cs (121) : return distanceToCity;
 GraphReaderWriter.cs (12) : str = str.Replace("\n", "[NEW_LINE]");
 GraphReaderWriter.cs (13) : str = str.Replace("->", "[ARROW]");
 GraphReaderWriter.cs (20) : str = str.Replace( "[NEW_LINE]", "\n");

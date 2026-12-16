@@ -1,0 +1,79 @@
+BinaryGraphReaderWriter.cs (27) : writer.Write(graph.VertexCount());
+BinaryGraphReaderWriter.cs (28) : foreach (TKey vertex in graph.Elements())
+BinaryGraphReaderWriter.cs (29) : {
+BinaryGraphReaderWriter.cs (30) : int longDestination = keyToByteArray(vertex).Length;
+BinaryGraphReaderWriter.cs (31) : writer.Write(keyToByteArray(vertex).Length);
+BinaryGraphReaderWriter.cs (32) : writer.Write(keyToByteArray(vertex));
+BinaryGraphReaderWriter.cs (33) : }
+BinaryGraphReaderWriter.cs (34) : writer.Write(graph.EdgeCount());
+BinaryGraphReaderWriter.cs (35) : foreach (TKey vertex in graph.Elements())
+BinaryGraphReaderWriter.cs (36) : {
+BinaryGraphReaderWriter.cs (37) : int longSource = keyToByteArray(vertex).Length;
+BinaryGraphReaderWriter.cs (38) : foreach (TKey destinations in graph.GetVertex(vertex).ConnectedElements())
+BinaryGraphReaderWriter.cs (39) : {
+BinaryGraphReaderWriter.cs (40) : int longWeight = weightToByteArray(graph.GetEdgeWeight(vertex, destinations)).Length;
+BinaryGraphReaderWriter.cs (41) : int longDestination = keyToByteArray(destinations).Length;
+BinaryGraphReaderWriter.cs (42) : //writer.Write(longSource+longWeight+longDestination);
+BinaryGraphReaderWriter.cs (43) : writer.Write(longSource);
+BinaryGraphReaderWriter.cs (44) : writer.Write(keyToByteArray(vertex));
+BinaryGraphReaderWriter.cs (45) : writer.Write(longWeight);
+BinaryGraphReaderWriter.cs (46) : writer.Write(weightToByteArray(graph.GetEdgeWeight(vertex, destinations)));
+BinaryGraphReaderWriter.cs (47) : writer.Write(longDestination);
+BinaryGraphReaderWriter.cs (48) : writer.Write(keyToByteArray(destinations));
+BinaryGraphReaderWriter.cs (49) : }
+BinaryGraphReaderWriter.cs (50) : }
+BinaryGraphReaderWriter.cs (77) : int LongitudInt = sizeof(int);
+BinaryGraphReaderWriter.cs (78) : byte[] x = reader.ReadBytes(LongitudInt);
+BinaryGraphReaderWriter.cs (79) : int NumeVertices = BitConverter.ToInt32(x);
+BinaryGraphReaderWriter.cs (80) : for (int i = 0; i < NumeVertices; i++)
+BinaryGraphReaderWriter.cs (81) : {
+BinaryGraphReaderWriter.cs (82) : byte[] y = reader.ReadBytes(LongitudInt);
+BinaryGraphReaderWriter.cs (83) : int longitudVertice = BitConverter.ToInt32(y);
+BinaryGraphReaderWriter.cs (84) : graph.AddVertex(keyFromByteArray(reader.ReadBytes(longitudVertice)));
+BinaryGraphReaderWriter.cs (85) : }
+BinaryGraphReaderWriter.cs (86) : byte[] z = reader.ReadBytes(LongitudInt);
+BinaryGraphReaderWriter.cs (87) : int NumAristas = BitConverter.ToInt32(z);
+BinaryGraphReaderWriter.cs (88) : for (int i = 0; i < NumAristas; i++)
+BinaryGraphReaderWriter.cs (89) : {
+BinaryGraphReaderWriter.cs (90) : byte[] u = reader.ReadBytes(LongitudInt);
+BinaryGraphReaderWriter.cs (91) : int longitudAristaSource = BitConverter.ToInt32(u);
+BinaryGraphReaderWriter.cs (92) : byte[] a = reader.ReadBytes(longitudAristaSource);
+BinaryGraphReaderWriter.cs (93) : TKey source = keyFromByteArray(u);
+BinaryGraphReaderWriter.cs (95) : byte[] v = reader.ReadBytes(LongitudInt);
+BinaryGraphReaderWriter.cs (96) : int longitudAristaWeight = BitConverter.ToInt32(v);
+BinaryGraphReaderWriter.cs (97) : byte[] b = reader.ReadBytes(longitudAristaWeight);
+BinaryGraphReaderWriter.cs (98) : TWeight weight = weightFromByteArray(u);
+BinaryGraphReaderWriter.cs (100) : byte[] w = reader.ReadBytes(LongitudInt);
+BinaryGraphReaderWriter.cs (101) : int longitudAristaDestination = BitConverter.ToInt32(w);
+BinaryGraphReaderWriter.cs (102) : byte[] c = reader.ReadBytes(longitudAristaDestination);
+BinaryGraphReaderWriter.cs (103) : TKey destination = keyFromByteArray(u);
+BinaryGraphReaderWriter.cs (105) : graph.AddEdge(source, destination, weight);
+BinaryGraphReaderWriter.cs (107) : }
+GraphReaderWriter.cs (3) : using System.Text;
+GraphReaderWriter.cs (12) : return str.Replace("\n", "[NEW_LINE]").Replace("->","[ARROW]");
+GraphReaderWriter.cs (18) : return str.Replace( "[NEW_LINE]","\n").Replace("[ARROW]","->");
+GraphReaderWriter.cs (30) : String str = "";
+GraphReaderWriter.cs (31) : foreach (TKey k in keys)
+GraphReaderWriter.cs (33) : str += EncodeString(keyToString(k)) + "\n";
+GraphReaderWriter.cs (35) : str += "\n";
+GraphReaderWriter.cs (36) : foreach (TKey k in keys)
+GraphReaderWriter.cs (38) : TKey[] verticesK = graph.GetVertex(k).ConnectedElements();
+GraphReaderWriter.cs (39) : foreach (TKey l in verticesK)
+GraphReaderWriter.cs (40) : {
+GraphReaderWriter.cs (41) : str += EncodeString(keyToString(k)) + "->" + graph.GetEdgeWeight(k, l) + "->" + EncodeString(keyToString(l))+ "\n";
+GraphReaderWriter.cs (42) : }
+GraphReaderWriter.cs (45) : writer.Write(str);
+GraphReaderWriter.cs (66) : String nextLine = reader.ReadLine();
+GraphReaderWriter.cs (67) : while (nextLine != null && nextLine != "")
+GraphReaderWriter.cs (68) : {
+GraphReaderWriter.cs (69) : graph.AddVertex(stringToKey(DecodeString(nextLine)));
+GraphReaderWriter.cs (70) : nextLine = reader.ReadLine();
+GraphReaderWriter.cs (71) : }
+GraphReaderWriter.cs (72) : String[] array;
+GraphReaderWriter.cs (73) : nextLine = reader.ReadLine();
+GraphReaderWriter.cs (74) : while (nextLine != null)
+GraphReaderWriter.cs (75) : {
+GraphReaderWriter.cs (76) : array = nextLine.Split("->");
+GraphReaderWriter.cs (77) : graph.GetVertex(stringToKey(DecodeString(array[0]))).AddEdge(stringToKey(DecodeString(array[2])), stringToWeight(DecodeString(array[1])));
+GraphReaderWriter.cs (78) : nextLine = reader.ReadLine();
+GraphReaderWriter.cs (79) : }
