@@ -118,6 +118,63 @@ HashTableDictionary.cs (169) : }
 HashTableDictionary.cs (170) : }
 HashTableDictionary.cs (171) : }
 HashTableDictionary.cs (172) : return values;
+BinaryGraphReaderWriter.cs (4) : using System.Text;
+BinaryGraphReaderWriter.cs (5) : using System.Xml.Linq;
+BinaryGraphReaderWriter.cs (29) : //Escribir vertices
+BinaryGraphReaderWriter.cs (30) : TKey[] keys = graph.Elements();
+BinaryGraphReaderWriter.cs (31) : int numVertices = keys.Length;
+BinaryGraphReaderWriter.cs (32) : writer.Write(numVertices);
+BinaryGraphReaderWriter.cs (33) : for (int i = 0; i < keys.Length; i++)
+BinaryGraphReaderWriter.cs (35) : //Escribir cuanto ocupa cada vertice
+BinaryGraphReaderWriter.cs (36) : byte[] keys1 = keyToByteArray(keys[i]);
+BinaryGraphReaderWriter.cs (37) : writer.Write(keys1.Length);
+BinaryGraphReaderWriter.cs (38) : writer.Write(keys1);
+BinaryGraphReaderWriter.cs (40) : //Escribir aristas
+BinaryGraphReaderWriter.cs (42) : foreach (TKey origin in keys)
+BinaryGraphReaderWriter.cs (44) : //Cuanto ocupa cada vertice
+BinaryGraphReaderWriter.cs (45) : int longOrigin = keyToByteArray(origin).Length;
+BinaryGraphReaderWriter.cs (46) : foreach (TKey dest in graph.GetVertex(origin).ConnectedElements())
+BinaryGraphReaderWriter.cs (48) : //Cuanto ocupa cada peso
+BinaryGraphReaderWriter.cs (49) : int longWeight = weightToByteArray(graph.GetEdgeWeight(origin, dest)).Length;
+BinaryGraphReaderWriter.cs (50) : //Cuanto ocupa cada vertice destino
+BinaryGraphReaderWriter.cs (51) : int longDest = keyToByteArray(dest).Length;
+BinaryGraphReaderWriter.cs (52) : //Escribir origen
+BinaryGraphReaderWriter.cs (53) : writer.Write(longOrigin);
+BinaryGraphReaderWriter.cs (54) : writer.Write(keyToByteArray(origin));
+BinaryGraphReaderWriter.cs (55) : //Escribir peso
+BinaryGraphReaderWriter.cs (57) : writer.Write(weightToByteArray(graph.GetEdgeWeight(origin, dest)));
+BinaryGraphReaderWriter.cs (58) : //Escribir destino
+BinaryGraphReaderWriter.cs (59) : writer.Write(longDest);
+BinaryGraphReaderWriter.cs (60) : writer.Write(keyToByteArray(dest));
+BinaryGraphReaderWriter.cs (88) : //Leer nº vertices
+BinaryGraphReaderWriter.cs (89) : int longInt = sizeof(int);
+BinaryGraphReaderWriter.cs (90) : byte[] numVertexArray = reader.ReadBytes(longInt), numEdgesArray;
+BinaryGraphReaderWriter.cs (91) : int numVertex = BitConverter.ToInt32(numVertexArray);
+BinaryGraphReaderWriter.cs (92) : //Leer las keys
+BinaryGraphReaderWriter.cs (93) : for (int i = 0; i < numVertex; i++)
+BinaryGraphReaderWriter.cs (95) : //Añadir al grafo todos los vertices?
+BinaryGraphReaderWriter.cs (96) : int longOri = BitConverter.ToInt32(reader.ReadBytes(longInt));
+BinaryGraphReaderWriter.cs (97) : byte[] key = reader.ReadBytes(longOri);
+BinaryGraphReaderWriter.cs (98) : graph.AddVertex(keyFromByteArray(key));
+BinaryGraphReaderWriter.cs (100) : //Leer nº aristas
+BinaryGraphReaderWriter.cs (101) : numEdgesArray = reader.ReadBytes(longInt);
+BinaryGraphReaderWriter.cs (102) : int numEdges = BitConverter.ToInt32(numEdgesArray);
+BinaryGraphReaderWriter.cs (103) : //Leer aristas
+BinaryGraphReaderWriter.cs (104) : TWeight[] weights = new TWeight[numEdges];
+BinaryGraphReaderWriter.cs (105) : for (int i = 0; i < numEdges; i++)
+BinaryGraphReaderWriter.cs (107) : //Leer origen
+BinaryGraphReaderWriter.cs (108) : int longOr = BitConverter.ToInt32(reader.ReadBytes(longInt));
+BinaryGraphReaderWriter.cs (109) : byte[] or = reader.ReadBytes(longOr);
+BinaryGraphReaderWriter.cs (110) : TKey origin = keyFromByteArray(or);
+BinaryGraphReaderWriter.cs (111) : //Leer peso
+BinaryGraphReaderWriter.cs (112) : int longW = BitConverter.ToInt32(reader.ReadBytes(longInt));
+BinaryGraphReaderWriter.cs (113) : byte[] w = reader.ReadBytes(longW);
+BinaryGraphReaderWriter.cs (114) : TWeight weight = weightFromByteArray(w);
+BinaryGraphReaderWriter.cs (115) : //Leer destino
+BinaryGraphReaderWriter.cs (116) : int longDest = BitConverter.ToInt32(reader.ReadBytes(longInt));
+BinaryGraphReaderWriter.cs (117) : byte[] dest = reader.ReadBytes(longDest);
+BinaryGraphReaderWriter.cs (118) : TKey destination = keyFromByteArray(dest);
+BinaryGraphReaderWriter.cs (119) : graph.AddEdge(origin,destination, weight);
 GraphReaderWriter.cs (29) : TKey[] keys = graph.Elements();
 GraphReaderWriter.cs (32) : {
 GraphReaderWriter.cs (34) : }
