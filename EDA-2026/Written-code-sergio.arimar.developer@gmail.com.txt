@@ -186,13 +186,13 @@ BinaryGraphReaderWriter.cs (100) : graph.AddEdge(source, dest, weight);
 BinaryGraphReaderWriter.cs (101) : }
 BinaryGraphReaderWriter.cs (102) : }
 BinaryGraphReaderWriter.cs (106) : catch (Exception)
-DirectedGraph.cs (6) : private IDictionary<TElement, IDictionary<TElement, bool>> IncomingEdges = new HashTableDictionary<TElement, IDictionary<TElement, bool>>(1000);
+DirectedGraph.cs (6) : private HashTableDictionary<TElement, HashTableDictionary<TElement, bool>> IncomingEdges = new HashTableDictionary<TElement, HashTableDictionary<TElement, bool>>(1000);
 DirectedGraph.cs (11) : Vertex<TElement, TWeight> sourceVertex = Vertices.Get(sourceKey);
 DirectedGraph.cs (12) : Vertex<TElement, TWeight> destVertex = Vertices.Get(destinationKey);
 DirectedGraph.cs (13) : if (sourceVertex != null && destVertex != null)
 DirectedGraph.cs (14) : {
 DirectedGraph.cs (15) : sourceVertex.AddEdge(destinationKey, weight);
-DirectedGraph.cs (17) : IDictionary<TElement, bool> incoming = IncomingEdges.Get(destinationKey);
+DirectedGraph.cs (17) : HashTableDictionary<TElement, bool> incoming = IncomingEdges.Get(destinationKey);
 DirectedGraph.cs (18) : if (incoming == null)
 DirectedGraph.cs (19) : {
 DirectedGraph.cs (20) : incoming = new HashTableDictionary<TElement, bool>(16);
@@ -205,11 +205,11 @@ DirectedGraph.cs (32) : if (vertex == null)
 DirectedGraph.cs (33) : return;
 DirectedGraph.cs (35) : foreach (TElement target in vertex.ConnectedElements())
 DirectedGraph.cs (36) : {
-DirectedGraph.cs (37) : IDictionary<TElement, bool> targetIncoming = IncomingEdges.Get(target);
+DirectedGraph.cs (37) : HashTableDictionary<TElement, bool> targetIncoming = IncomingEdges.Get(target);
 DirectedGraph.cs (38) : if (targetIncoming != null)
 DirectedGraph.cs (39) : targetIncoming.Remove(element);
 DirectedGraph.cs (40) : }
-DirectedGraph.cs (42) : IDictionary<TElement, bool> incoming = IncomingEdges.Get(element);
+DirectedGraph.cs (42) : HashTableDictionary<TElement, bool> incoming = IncomingEdges.Get(element);
 DirectedGraph.cs (43) : if (incoming != null)
 DirectedGraph.cs (44) : {
 DirectedGraph.cs (45) : foreach (TElement source in incoming.Keys())
@@ -224,7 +224,7 @@ DirectedGraph.cs (54) : Vertices.Remove(element);
 DirectedGraph.cs (60) : Vertex<TElement, TWeight> sourceVertex = Vertices.Get(sourceKey);
 DirectedGraph.cs (61) : if (sourceVertex != null)
 DirectedGraph.cs (62) : sourceVertex.RemoveEdge(destKey);
-DirectedGraph.cs (64) : IDictionary<TElement, bool> incoming = IncomingEdges.Get(destKey);
+DirectedGraph.cs (64) : HashTableDictionary<TElement, bool> incoming = IncomingEdges.Get(destKey);
 DirectedGraph.cs (65) : if (incoming != null)
 DirectedGraph.cs (66) : incoming.Remove(sourceKey);
 DistanceCalculator.cs (8) : private UndirectedGraph<string, double> Graph;
@@ -268,25 +268,24 @@ DistanceCalculator.cs (79) : distanceToCity.Add(neighbour, newDistance);
 DistanceCalculator.cs (80) : nextCityCandidates.Add(neighbour, newDistance);
 DistanceCalculator.cs (81) : }
 DistanceCalculator.cs (82) : }
-DistanceCalculator.cs (93) : BinaryTreeDictionary<string, double> distanceToCity = new BinaryTreeDictionary<string, double>();
-DistanceCalculator.cs (94) : IDictionary<string, bool> visited = new BinaryTreeDictionary<string, bool>();
-DistanceCalculator.cs (95) : IDictionary<string, double> nextCityCandidates = new BinaryTreeDictionary<string, double>();
+DistanceCalculator.cs (93) : HashTableDictionary<string, double> distanceToCity = new HashTableDictionary<string, double>(1000);
+DistanceCalculator.cs (94) : HashTableDictionary<string, bool> visited = new HashTableDictionary<string, bool>(1000);
+DistanceCalculator.cs (95) : HashTableDictionary<string, double> nextCityCandidates = new HashTableDictionary<string, double>(1000);
 DistanceCalculator.cs (97) : foreach (string city in Graph.Elements())
 DistanceCalculator.cs (98) : {
 DistanceCalculator.cs (99) : distanceToCity.Add(city, double.MaxValue);
 DistanceCalculator.cs (100) : }
-DistanceCalculator.cs (101) : distanceToCity.Tree.Balance();
-DistanceCalculator.cs (103) : if (Graph.GetVertex(fromCity) == null)
-DistanceCalculator.cs (104) : return distanceToCity;
-DistanceCalculator.cs (106) : distanceToCity.Add(fromCity, 0);
-DistanceCalculator.cs (107) : string currentCity = fromCity;
-DistanceCalculator.cs (109) : while (currentCity != null)
-DistanceCalculator.cs (110) : {
-DistanceCalculator.cs (111) : visited.Add(currentCity, true);
-DistanceCalculator.cs (112) : CheckNeighbours(distanceToCity, visited, nextCityCandidates, currentCity);
-DistanceCalculator.cs (113) : currentCity = ChooseNextUnvisitedCity(visited, nextCityCandidates);
-DistanceCalculator.cs (114) : }
-DistanceCalculator.cs (116) : return distanceToCity;
+DistanceCalculator.cs (102) : if (Graph.GetVertex(fromCity) == null)
+DistanceCalculator.cs (103) : return distanceToCity;
+DistanceCalculator.cs (105) : distanceToCity.Add(fromCity, 0);
+DistanceCalculator.cs (106) : string currentCity = fromCity;
+DistanceCalculator.cs (108) : while (currentCity != null)
+DistanceCalculator.cs (109) : {
+DistanceCalculator.cs (110) : visited.Add(currentCity, true);
+DistanceCalculator.cs (111) : CheckNeighbours(distanceToCity, visited, nextCityCandidates, currentCity);
+DistanceCalculator.cs (112) : currentCity = ChooseNextUnvisitedCity(visited, nextCityCandidates);
+DistanceCalculator.cs (113) : }
+DistanceCalculator.cs (115) : return distanceToCity;
 GraphReaderWriter.cs (11) : if (str == null)
 GraphReaderWriter.cs (12) : return null;
 GraphReaderWriter.cs (14) : return str
@@ -350,7 +349,7 @@ GraphReaderWriter.cs (101) : }
 GraphReaderWriter.cs (102) : }
 GraphReaderWriter.cs (103) : }
 GraphReaderWriter.cs (107) : catch (Exception)
-UnDirectedGraph.cs (10) : protected IDictionary<TElement, Vertex<TElement, TWeight>> Vertices = new HashTableDictionary<TElement, Vertex<TElement, TWeight>>(1000);
+UnDirectedGraph.cs (10) : protected HashTableDictionary<TElement, Vertex<TElement, TWeight>> Vertices = new HashTableDictionary<TElement, Vertex<TElement, TWeight>>(1000);
 UnDirectedGraph.cs (15) : string output = "";
 UnDirectedGraph.cs (16) : Vertex<TElement, TWeight>[] vertices = Vertices.Values();
 UnDirectedGraph.cs (17) : bool first = true;

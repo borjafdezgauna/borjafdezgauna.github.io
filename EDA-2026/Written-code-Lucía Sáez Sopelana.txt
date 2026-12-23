@@ -7,21 +7,22 @@ BinaryTreeDictionary.cs (76) : TValue[] values = Tree.Values();
 BinaryTreeDictionary.cs (77) : if (values == null)
 BinaryTreeDictionary.cs (78) : return new TValue[0];
 BinaryTreeDictionary.cs (79) : return values;
-DictionaryReaderWriter.cs (33) : foreach (TKey key in dictionary.Keys())
-DictionaryReaderWriter.cs (34) : {
-DictionaryReaderWriter.cs (35) : TValue value = dictionary.Get(key);
-DictionaryReaderWriter.cs (36) : writer.WriteLine(EncodeString(keyToString(key)));
-DictionaryReaderWriter.cs (37) : writer.WriteLine(EncodeString(valueToString(value)));
-DictionaryReaderWriter.cs (38) : }
-DictionaryReaderWriter.cs (58) : string keyLine = reader.ReadLine();
-DictionaryReaderWriter.cs (59) : while (keyLine != null)
-DictionaryReaderWriter.cs (60) : {
-DictionaryReaderWriter.cs (61) : string valueLine = reader.ReadLine();
-DictionaryReaderWriter.cs (62) : TKey key = stringToKey(DecodeString(keyLine));
-DictionaryReaderWriter.cs (63) : TValue value = valueToKey(DecodeString(valueLine));
-DictionaryReaderWriter.cs (64) : dictionary.Add(key, value);
-DictionaryReaderWriter.cs (65) : keyLine = reader.ReadLine();
-DictionaryReaderWriter.cs (66) : }
+DictionaryReaderWriter.cs (18) : //TODO #4.21: a key in a line, its value on the following line
+DictionaryReaderWriter.cs (19) : foreach (TKey key in dictionary.Keys())
+DictionaryReaderWriter.cs (20) : {
+DictionaryReaderWriter.cs (21) : writer.WriteLine(keyToString(key).Replace("\n", "[NEW_LINE]"));
+DictionaryReaderWriter.cs (22) : writer.WriteLine(valueToString(dictionary.Get(key)).Replace("\n", "[NEW_LINE]"));
+DictionaryReaderWriter.cs (23) : }
+DictionaryReaderWriter.cs (36) : //TODO #4.22: read the keys and values one by one, same format as Write()
+DictionaryReaderWriter.cs (37) : string keyLine = reader.ReadLine();
+DictionaryReaderWriter.cs (38) : while (keyLine != null)
+DictionaryReaderWriter.cs (39) : {
+DictionaryReaderWriter.cs (40) : string valueLine = reader.ReadLine();
+DictionaryReaderWriter.cs (41) : TKey key = stringToKey(DecodeString(keyLine));
+DictionaryReaderWriter.cs (42) : TValue value = valueToKey(DecodeString(valueLine));
+DictionaryReaderWriter.cs (43) : dictionary.Add(key, value);
+DictionaryReaderWriter.cs (44) : keyLine = reader.ReadLine();
+DictionaryReaderWriter.cs (45) : }
 HashTableDictionary.cs (59) : return NumElements;
 HashTableDictionary.cs (107) : return;
 HashTableDictionary.cs (129) : return;
@@ -87,13 +88,21 @@ BinaryGraphReaderWriter.cs (122) : graph.AddEdge(source, destination, weight);
 BinaryGraphReaderWriter.cs (123) : }
 BinaryGraphReaderWriter.cs (125) : reader.Close();
 DirectedGraph.cs (9) : GetVertex(sourceKey).AddEdge(destinationKey, weight);
-DirectedGraph.cs (16) : Vertex<TElement, TWeight>[] allVertices = Vertices.Values();
-DirectedGraph.cs (17) : for (int i = 0; i < allVertices.Length; i++)
-DirectedGraph.cs (18) : {
-DirectedGraph.cs (19) : allVertices[i].RemoveEdge(element);
-DirectedGraph.cs (20) : }
-DirectedGraph.cs (21) : Vertices.Remove(element);
-DirectedGraph.cs (27) : GetVertex(sourceKey).RemoveEdge(destKey);
+DirectedGraph.cs (10) : GetVertex(destinationKey).incoming.Add(sourceKey, true);
+DirectedGraph.cs (17) : Vertex<TElement, TWeight> vertex = GetVertex(element);
+DirectedGraph.cs (19) : TElement[] from = vertex.incoming.Keys();
+DirectedGraph.cs (20) : for (int i = 0; i < from.Length; i++)
+DirectedGraph.cs (21) : {
+DirectedGraph.cs (22) : GetVertex(from[i]).RemoveEdge(element);
+DirectedGraph.cs (23) : }
+DirectedGraph.cs (25) : TElement[] to = vertex.ConnectedElements();
+DirectedGraph.cs (26) : for (int i = 0; i < to.Length; i++)
+DirectedGraph.cs (27) : {
+DirectedGraph.cs (28) : GetVertex(to[i]).incoming.Remove(element);
+DirectedGraph.cs (29) : }
+DirectedGraph.cs (31) : Vertices.Remove(element);
+DirectedGraph.cs (37) : GetVertex(sourceKey).RemoveEdge(destKey);
+DirectedGraph.cs (38) : GetVertex(destKey).incoming.Remove(sourceKey);
 DistanceCalculator.cs (8) : UndirectedGraph<string, double> graph;
 DistanceCalculator.cs (13) : if (isUndirected)
 DistanceCalculator.cs (14) : graph = new UndirectedGraph<string, double>();
@@ -229,20 +238,50 @@ UnDirectedGraph.cs (93) : }
 UnDirectedGraph.cs (94) : Vertices.Remove(element);
 UnDirectedGraph.cs (100) : return Vertices.Get(element);
 Vertex.cs (7) : public HashTableDictionary<TElement, TWeight> edges;
-Vertex.cs (13) : Element = element;
-Vertex.cs (14) : edges = new HashTableDictionary<TElement, TWeight>(100);
-Vertex.cs (20) : return edges.Keys();
-Vertex.cs (27) : edges.Add(targetElement, weight);
+Vertex.cs (8) : public HashTableDictionary<TElement, bool> incoming;
+Vertex.cs (14) : Element = element;
+Vertex.cs (15) : edges = new HashTableDictionary<TElement, TWeight>(100);
+Vertex.cs (16) : incoming = new HashTableDictionary<TElement, bool>(10);
+Vertex.cs (22) : return edges.Keys();
+Vertex.cs (28) : edges.Add(targetElement, weight);
 Vertex.cs (34) : return edges.Count();
-Vertex.cs (41) : edges.Remove(targetElement);
-Vertex.cs (47) : return edges.Get(targetElement);
-Vertex.cs (60) : TElement[] targets = ConnectedElements();
-Vertex.cs (61) : for (int i = 0; i < targets.Length; i++)
-Vertex.cs (62) : {
-Vertex.cs (63) : output = output + Element + "->" + GetEdgeWeight(targets[i]) + "->" + targets[i] + "\n";
-Vertex.cs (64) : }
+Vertex.cs (40) : edges.Remove(targetElement);
+Vertex.cs (46) : return edges.Get(targetElement);
+Vertex.cs (58) : TElement[] targets = ConnectedElements();
+Vertex.cs (59) : for (int i = 0; i < targets.Length; i++)
+Vertex.cs (60) : {
+Vertex.cs (61) : output = output + Element + "->" + GetEdgeWeight(targets[i]) + "->" + targets[i] + "\n";
+Vertex.cs (62) : }
 ArrayList.cs (2) : using System;
-ArrayList.cs (57) : Resize(Math.Max(1, Values.Length * 2));
+ArrayList.cs (7) : int Start = 0;
+ArrayList.cs (19) : output += Values[Start + i].ToString() + ",";
+ArrayList.cs (31) : if (index < 0 || index >= NumElements) return default(T);
+ArrayList.cs (32) : return Values[Start + index];
+ArrayList.cs (37) : if (Start + NumElements == Values.Length)
+ArrayList.cs (39) : Resize(Math.Max(1, Values.Length * 2));
+ArrayList.cs (41) : Values[Start + NumElements] = value;
+ArrayList.cs (45) : public T Remove(int index)
+ArrayList.cs (46) : {
+ArrayList.cs (47) : if (index < 0 || index >= NumElements) return default(T);
+ArrayList.cs (49) : T removed = Values[Start + index];
+ArrayList.cs (51) : if (index == 0)
+ArrayList.cs (53) : Values[Start] = default(T);
+ArrayList.cs (54) : Start++;
+ArrayList.cs (55) : NumElements--;
+ArrayList.cs (56) : return removed;
+ArrayList.cs (59) : for (int i = Start + index; i < Start + NumElements - 1; i++)
+ArrayList.cs (64) : Values[Start + NumElements] = default(T);
+ArrayList.cs (70) : for (int i = 0; i < Values.Length; i++)
+ArrayList.cs (75) : Start = 0;
+ArrayList.cs (83) : newValues[i] = Values[Start + i];
+ArrayList.cs (86) : Start = 0;
+ArrayList.cs (93) : yield return Values[Start + i];
+IntArrayList.cs (42) : if (index < 0 || index >= NumElements) return 0;
+IntArrayList.cs (43) : return Values[index];
+IntArrayList.cs (72) : if (index < 0 || index >= NumElements) return -1;
+IntArrayList.cs (74) : int removed = Values[index];
+IntArrayList.cs (82) : return removed;
+IntArrayList.cs (83) : }
 IntList.cs (111) : if (index < 0 || First == null)
 IntList.cs (112) : {
 IntList.cs (116) : if (index == 0)
